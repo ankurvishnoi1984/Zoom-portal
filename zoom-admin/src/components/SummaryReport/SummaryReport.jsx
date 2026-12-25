@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import "../../../style/css/sb-admin-2.min.css";
-import axios from "axios";
-import { BASEURL } from "../constant/constant";
-import * as XLSX from "xlsx/xlsx.mjs";
+import api from "../constant/api";
 import Loader1 from "../utils/Loader1";
 import toast from "react-hot-toast";
 import Loader from "../utils/Loader";
 import "./SummaryReport.css"
+
+const PAGE_SIZE = 20;
 
 function SummaryReport() {
   const roleId = sessionStorage.getItem('roleId');
@@ -27,48 +27,44 @@ function SummaryReport() {
   const [showInfoModel, setShowInfoModel] = useState(false);
   const [infoData, setInfoData] = useState({});
 
-  const [clientList, setClientList] = useState([]);
+    const [clientList, setClientList] = useState([]);
     const [clientId1, setClientId1] = useState('');
     const [departmentList, setDepartmentList] = useState([]);
     const [departmentId1, setDepartmentId1] = useState('');
+    const [page, setPage] = useState(1);
+    const [virtualPagination, setVirtualPagination] = useState({ page: 1, totalPages: 1, totalCount: 0 });
+    const [physicalPagination, setPhysicalPagination] = useState({ page: 1, totalPages: 1, totalCount: 0 });
 
+  const resolveScope = () => {
+    if (roleId == 200) return { clientUse: clientId1, departmentUse: departmentId1 };
+    if (roleId == 202) return { clientUse: clientId, departmentUse: departmentId };
+    return { clientUse: clientId, departmentUse: departmentId1 };
+  };
 
-  const getVirtualMeeting = async ()=>{
-    let clientUse;
-    let departmentUse;
-    if(roleId == 200){
-      clientUse = clientId1
-      departmentUse = departmentId1
-    }
-    else if(roleId == 202){
-      clientUse = clientId
-      departmentUse = departmentId
-    }
-    else{
-      clientUse = clientId
-      departmentUse = departmentId1
-    }
+  const getVirtualMeeting = async (targetPage = page)=>{
+    const { clientUse, departmentUse } = resolveScope();
     if(!searchQuery){
       setLoading(true)
     }
     try {
-       const res = await axios.post(`${BASEURL}/admin/getAllVirtualMeetingWithClient`,{
+       const res = await api.post(`/admin/getAllVirtualMeetingWithClient`,{
          sdate:sDate, 
          edate:eDate,
          searchName:searchQuery,
          filterBy,
          roleId,
          clientId : clientUse,
-         departmentId:departmentUse
+         departmentId:departmentUse,
+         page: targetPage,
+         limit: PAGE_SIZE,
        });
-       
        
        if(res.data.errorCode == 1){
          setVirtualMeetingList(res.data.data);
+         if (res.data.pagination) setVirtualPagination(res.data.pagination);
        }
     } catch (error) {
-      //console.log("isnide error",error.response.data)
-      toast.error(error.response.data.message)
+      toast.error(error?.response?.data?.message || 'Error fetching virtual meetings')
       console.log(error)
     }
     finally{
@@ -76,168 +72,166 @@ function SummaryReport() {
     }
   }
 
-  const getPhysicalMeeting = async ()=>{
-
-    let clientUse;
-    let departmentUse;
-    if(roleId == 200){
-      clientUse = clientId1
-      departmentUse = departmentId1
-    }
-    else if(roleId == 202){
-      clientUse = clientId
-      departmentUse = departmentId
-    }
-    else{
-      clientUse = clientId
-      departmentUse = departmentId1
-    }
-    //setLoading(true)
+  const getPhysicalMeeting = async (targetPage = page)=>{
+    const { clientUse, departmentUse } = resolveScope();
     try {
-       const res = await axios.post(`${BASEURL}/admin/getAllPhysicalMeetingWithClient`,{
+       const res = await api.post(`/admin/getAllPhysicalMeetingWithClient`,{
          sdate:sDate, 
          edate:eDate,
          searchName:searchQuery, 
          filterBy,
          roleId,
          clientId : clientUse,
-         departmentId:departmentUse
+         departmentId:departmentUse,
+         page: targetPage,
+         limit: PAGE_SIZE,
        });
        
        if(res.data.errorCode == 1){
          setPhysicalMeetingList(res.data.data);
+         if (res.data.pagination) setPhysicalPagination(res.data.pagination);
        }
     } catch (error) {
-      //console.log("isnide error",error.response.data)
-      toast.error(error.response.data.message)
+      toast.error(error?.response?.data?.message || 'Error fetching physical meetings')
       console.log(error)
     }
-    // finally{
-    //   setLoading(false);
-    // }
   }
 
 
   useEffect(()=>{
-    if(searchQuery){
-      if(searchQuery.length>2){
-        getPhysicalMeeting();
-        getVirtualMeeting();
-      }
-    }
-    else{
-      getPhysicalMeeting();
-      getVirtualMeeting();
-    }
-  },[sDate,eDate,searchQuery,filterBy])
+    if(searchQuery && searchQuery.length <= 2) return;
+    getPhysicalMeeting(page);
+    getVirtualMeeting(page);
+  },[sDate,eDate,searchQuery,filterBy,page])
 
   
   useEffect(()=>{
+    setPage(1);
     if(meetingType){
       if(meetingType === 'virtual'){
-        getVirtualMeeting();
+        getVirtualMeeting(1);
       }
       else{
-        getPhysicalMeeting();
+        getPhysicalMeeting(1);
       }
     }
   },[meetingType])
 
 
   useEffect(()=>{
-    getVirtualMeeting();
-    getPhysicalMeeting();  
+    setPage(1);
+    getVirtualMeeting(1);
+    getPhysicalMeeting(1);  
   },[clientId1,departmentId1])
 
   const handleSearchChange = (event) => {
+    setPage(1);
     setSearchQuery(event.target.value);
   };
 
-  // for excel file download
-  const handelReportDownload = () => {
-    // Define custom column headers
-
-    if(meetingType === 'physical'){
-      const headers = [
-              "Meeting Start Date",
-              "Meeting Start Time",
-              "Meeting End Date",
-              "Meeting End Time",
-               "Meeting Title",
-               "Client Name",
-               "DepartMent Name",
-               "Coordinator Name",
-               "Mobile",
-               "CreatedDateTime",
-               "CreatedBy"
-      ];
-  
-      // Map the data to match the custom column headers
-      const mappedData = physicalMeetingList.map((item) => ({
-        "Meeting Start Date" : item.EventStartDate,
-        "Meeting Start Time" : item.EventStartTime,
-        "Meeting End Date" : item.EventEndDate,
-        "Meeting End Time" : item.EventEndTime,
-        "Meeting Title" : item.Title,
-        "Client Name" : item.FullName,
-        "DepartMent Name": item.DeptName,
-        "Coordinator Name" : item.Name,
-        "Mobile":item.Mobile,
-        "CreatedDateTime":item.CreatedDateTime             ,
-        "CreatedBy": item.displayname
-      }));
-     
-    const ws = XLSX.utils.json_to_sheet(mappedData, { header: headers });
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Data");
-    const rn = Math.floor(Math.random()*1000)+1;
-    XLSX.writeFile(wb, `PhysicalMeetingData_${rn}.xlsx`);
+  // for excel file download (fetches full unpaginated dataset on click)
+  const handelReportDownload = async () => {
+    const { clientUse, departmentUse } = resolveScope();
+    try {
+      setLoading(true);
+      const endpoint = meetingType === 'physical'
+        ? `/admin/getAllPhysicalMeetingWithClient`
+        : `/admin/getAllVirtualMeetingWithClient`;
+      const [res, XLSX] = await Promise.all([
+        api.post(endpoint, {
+          sdate: sDate,
+          edate: eDate,
+          searchName: searchQuery,
+          filterBy,
+          roleId,
+          clientId: clientUse,
+          departmentId: departmentUse,
+        }),
+        import("xlsx/xlsx.mjs"),
+      ]);
+      const rows = res.data?.data || [];
+      if(meetingType === 'physical'){
+        const headers = [
+          "Meeting Start Date",
+          "Meeting Start Time",
+          "Meeting End Date",
+          "Meeting End Time",
+          "Meeting Title",
+          "Client Name",
+          "DepartMent Name",
+          "Coordinator Name",
+          "Mobile",
+          "CreatedDateTime",
+          "CreatedBy"
+        ];
+        const mappedData = rows.map((item) => ({
+          "Meeting Start Date" : item.EventStartDate,
+          "Meeting Start Time" : item.EventStartTime,
+          "Meeting End Date" : item.EventEndDate,
+          "Meeting End Time" : item.EventEndTime,
+          "Meeting Title" : item.Title,
+          "Client Name" : item.FullName,
+          "DepartMent Name": item.DeptName,
+          "Coordinator Name" : item.Name,
+          "Mobile":item.Mobile,
+          "CreatedDateTime":item.CreatedDateTime,
+          "CreatedBy": item.displayname
+        }));
+        const ws = XLSX.utils.json_to_sheet(mappedData, { header: headers });
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Data");
+        const rn = Math.floor(Math.random()*1000)+1;
+        XLSX.writeFile(wb, `PhysicalMeetingData_${rn}.xlsx`);
+      } else {
+        const headers = [
+          "Meeting Start Date",
+          "Meeting Start Time",
+          "Meeting End Date",
+          "Meeting End Time",
+          "Join Url",
+          "Meeting Id",
+          "Meeting Title",
+          "Zoom Account Name",
+          "Client Name",
+          "DepartMent Name",
+          "Coordinator Name",
+          "Mobile",
+          "CreatedDateTime",
+          "CreatedBy"
+        ];
+        const mappedData = rows.map((item) => ({
+          "Meeting Start Date" : item.EventStartDate,
+          "Meeting Start Time" : item.EventStartTime,
+          "Meeting End Date" : item.EventEndDate,
+          "Meeting End Time" : item.EventEndTime,
+          "Join Url":item.AttendeeUrl,
+          "Meeting Id":item.MeetingId,              
+          "Meeting Title" : item.Title,
+          "Zoom Account Name": item.Account_name,
+          "Client Name" : item.FullName,
+          "DepartMent Name": item.DeptName,
+          "Coordinator Name" : item.Name,
+          "Mobile":item.Mobile,
+          "CreatedDateTime":item.CreatedDateTime,
+          "CreatedBy": item.displayname,
+        }));
+        const ws = XLSX.utils.json_to_sheet(mappedData, { header: headers });
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Data");
+        const rn = Math.floor(Math.random()*1000)+1;
+        XLSX.writeFile(wb, `VirtualMeetingData_${rn}.xlsx`);
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error('Failed to download report');
+    } finally {
+      setLoading(false);
     }
-    else{
-      const headers = [
-        "Meeting Start Date",
-        "Meeting Start Time",
-        "Meeting End Date",
-        "Meeting End Time",
-        "Join Url",
-        "Meeting Id",
-        "Meeting Title",
-        "Zoom Account Name",
-        "Client Name",
-        "DepartMent Name",
-        "Coordinator Name",
-        "Mobile",
-        "CreatedDateTime",
-        "CreatedBy"
-      ];
-  
-      const mappedData = virtualMeetingList.map((item) => ({
-        "Meeting Start Date" : item.EventStartDate,
-        "Meeting Start Time" : item.EventStartTime,
-        "Meeting End Date" : item.EventEndDate,
-        "Meeting End Time" : item.EventEndTime,
-       "Join Url":item.AttendeeUrl,
-       "Meeting Id":item.MeetingId,              
-       "Meeting Title" : item.Title,
-       "Zoom Account Name": item.Account_name,
-       "Client Name" : item.FullName,
-       "DepartMent Name": item.DeptName,
-       "Coordinator Name" : item.Name,
-       "Mobile":item.Mobile,
-       "CreatedDateTime":item.CreatedDateTime             ,
-       "CreatedBy": item.displayname,
-       }));
-    const ws = XLSX.utils.json_to_sheet(mappedData, { header: headers });
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Data");
-    const rn = Math.floor(Math.random()*1000)+1;
-    XLSX.writeFile(wb, `VirtualMeetingData_${rn}.xlsx`);
-    }
-     
   };
 
   const handleFilter = (e) => {
     const filter = e.target.value
+    setPage(1);
     if(filter === 'date'){
       setDateRange(true);
     }
@@ -272,7 +266,7 @@ function SummaryReport() {
 
  const getClient = async()=>{
       try {
-          const res = await axios.get(`${BASEURL}/auth/getClient`);
+          const res = await api.get(`/auth/getClient`);
        
           if(res.data.errorCode ==1){
             setClientList(res.data.data);
@@ -283,7 +277,7 @@ function SummaryReport() {
   }
   const getDepartment = async(clientToUse)=>{
     try {
-        const res = await axios.post(`${BASEURL}/auth/getDepartment`,{clientId:clientToUse});
+        const res = await api.post(`/auth/getDepartment`,{clientId:clientToUse});
         if(res.data.errorCode ==1){
           setDepartmentList(res.data.data);
         }
@@ -533,6 +527,39 @@ function SummaryReport() {
               </tbody>
             </table>
           </div>
+          {(() => {
+            const totalPages = meetingType === 'physical'
+              ? physicalPagination.totalPages
+              : meetingType === 'virtual'
+                ? virtualPagination.totalPages
+                : Math.max(virtualPagination.totalPages, physicalPagination.totalPages);
+            if (totalPages <= 1) return null;
+            return (
+              <div className="d-flex justify-content-between align-items-center mt-3">
+                <span className="text-muted small">
+                  Page {page} of {totalPages}
+                </span>
+                <div>
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="btn btn-sm btn-outline-primary mr-2"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="btn btn-sm btn-outline-primary"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
 

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "../../../style/css/sb-admin-2.min.css";
-import axios from "axios";
-import { BASEURL } from "../constant/constant";
+import api from "../constant/api";
 import { useNavigate } from "react-router-dom";
 import "./login.css"
 
@@ -16,7 +15,7 @@ const Login = () => {
       e.preventDefault();
       //console.log(username,password)
       try {
-        const res = await axios.post(`${BASEURL}/admin/login`,{username,password});
+        const res = await api.post(`/admin/login`,{username,password});
         console.log("login res",res);
         if(res.data.errorCode === "1"){
             const userId  = res.data.responseData.userId;

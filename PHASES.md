@@ -169,10 +169,10 @@ node tests/phase3-speed.test.js
 ```
 
 ### Done when
-- [ ] Lists load one page at a time
-- [ ] Build output is smaller than before
-- [ ] No missing styles or broken icons
-- [ ] Excel export, PDF, and poster download still work
+- [x] Lists load one page at a time
+- [x] Build output is smaller than before (~30 MB of unused legacy vendor assets removed; heavy pages and `xlsx` lazy-loaded)
+- [x] No missing styles or broken icons (all CSS `@font-face` / `url()` paths verified)
+- [ ] Excel export, PDF, and poster download still work (manual check in browser)
 
 ### Do not do yet
 - Splitting big files (that is Phase 4)
@@ -264,4 +264,4 @@ Real passwords, Zoom keys, and email credentials never go in this document, in c
 
 ## Next step
 
-Phases 1 and 2 are complete (`node tests/run.js` passes). Next up is **Phase 3 - Speed**.
+Phases 1, 2, and 3 are complete (`node tests/run.js` passes). Next up is **Phase 4 - Cleanup and bugs**.

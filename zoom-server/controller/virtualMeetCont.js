@@ -4,6 +4,7 @@ const { connectToDatabase } = require('../config/dbConnection');
 const logger = require("../utils/logger");
 const axios = require('axios');
 const {SPREADSHEET_ID} = require('../utils/constant');
+const { applyPagination, extractPagination } = require('../utils/pagination');
 // const { appendSheet, updateGoogleSheet, deleteGoogleSheet } = require('../config/googleSheet');
 
 exports.addMeeting = async (req,res)=>{
@@ -161,8 +162,10 @@ exports.getMeeting = async (req,res)=>{
     request.input("y", sql.VarChar, "Y")
     //const query = 'SELECT WcCode, Title, EventStartDateTime, EventEndDateTime FROM Webcast_Mst where EventType = @Etype';
      
-    const query = `SELECT Webcast_Mst.WcCode, Webcast_Mst.Title, Webcast_Mst.EventStartDateTime, Webcast_Mst.EventEndDateTime, Webcast_Webinar_Mst.MeetingId,Webcast_Webinar_Mst.AccountId 
-    FROM Webcast_Mst Inner Join Webcast_Webinar_Mst on  Webcast_Mst.WcCode = Webcast_Webinar_Mst.fk_mid where Webcast_Mst.EventType = 'EVTVIRTUAL' and Webcast_Mst.EventStatus = @y`
+    const baseQuery = `SELECT Webcast_Mst.WcCode, Webcast_Mst.Title, Webcast_Mst.EventStartDateTime, Webcast_Mst.EventEndDateTime, Webcast_Webinar_Mst.MeetingId,Webcast_Webinar_Mst.AccountId 
+    FROM Webcast_Mst Inner Join Webcast_Webinar_Mst on  Webcast_Mst.WcCode = Webcast_Webinar_Mst.fk_mid where Webcast_Mst.EventType = 'EVTVIRTUAL' and Webcast_Mst.EventStatus = @y`;
+    const pageMeta = applyPagination(request, baseQuery, req, 'Webcast_Mst.WcCode DESC');
+    const query = pageMeta.query;
     try {
 
          request.query(query,(err,result)=>{
@@ -178,15 +181,14 @@ exports.getMeeting = async (req,res)=>{
               });
             }
             else{
+              const { rows, pagination } = extractPagination(result.recordset, pageMeta);
 
-
-              const formattedResult = result.recordset.map((item) => {
+              const formattedResult = rows.map((item) => {
                 const rawDate = new Date(item.EventStartDateTime);
                 const luxonDate = DateTime.fromJSDate(rawDate, { zone: 'utc' });
                 
                 const cdate = DateTime.now().setZone('utc')
                 const luxonDatec = cdate.plus({ hours: 5, minutes: 30 });
-                console.log("luxondatec",luxonDatec,luxonDate)
                 const isPastEvent = luxonDate > luxonDatec
                 const rawDate1 = new Date(item.EventEndDateTime);
                 const luxonDate1 = DateTime.fromJSDate(rawDate1, { zone: 'utc' });
@@ -218,8 +220,7 @@ exports.getMeeting = async (req,res)=>{
             });
                 
                 logger.info('Virtual meeting get successfully');
-                console.log("virtual meet formated result",formattedResult)
-                res.status(200).json({ message: 'Fetch Virtual meeting successfully', data: formattedResult });
+                res.status(200).json({ message: 'Fetch Virtual meeting successfully', data: formattedResult, ...(pagination ? { pagination } : {}) });
             }
         })
         
@@ -356,6 +357,9 @@ exports.getMeetingWithStatus = async (req,res)=>{
   // @formateddate Between Webcast_Mst.EventStartDateTime and Webcast_Mst.EventEndDateTime and
   // Webcast_Mst.EventType = 'EVTVIRTUAL' and Webcast_Mst.EventStatus = @y`
  
+  const pageMeta = applyPagination(request, query, req, 'Webcast_Mst.EventStartDateTime DESC');
+  query = pageMeta.query;
+
   try {
 
        request.query(query,(err,result)=>{
@@ -371,9 +375,9 @@ exports.getMeetingWithStatus = async (req,res)=>{
             });
           }
           else{
+            const { rows, pagination } = extractPagination(result.recordset, pageMeta);
 
-
-            const formattedResult = result.recordset.map((item) => {
+            const formattedResult = rows.map((item) => {
               const rawDate = new Date(item.EventStartDateTime);
               const luxonDate = DateTime.fromJSDate(rawDate, { zone: 'utc' });
               
@@ -422,8 +426,7 @@ exports.getMeetingWithStatus = async (req,res)=>{
           });
               
               logger.info('Virtual meeting with status get successfully');
-              //console.log("virtual meet formated result",formattedResult)
-              res.status(200).json({ message: 'Fetch Virtual meeting with status successfully', errorCode:"1", data: formattedResult });
+              res.status(200).json({ message: 'Fetch Virtual meeting with status successfully', errorCode:"1", data: formattedResult, ...(pagination ? { pagination } : {}) });
           }
       })
       

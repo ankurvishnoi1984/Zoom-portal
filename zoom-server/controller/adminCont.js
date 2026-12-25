@@ -4,6 +4,7 @@ const { DateTime } = require('luxon');
 const { roleData } = require('../utils/constant');
 const { verifyPassword, upgradeToHash } = require('../utils/password');
 const { signToken } = require('../middleware/requireAuth');
+const { applyPagination, extractPagination } = require('../utils/pagination');
 
 exports.UserLogin = async (req, res) => {
     const { username, password } = req.body;
@@ -1071,6 +1072,8 @@ exports.getVirtualMeetingList = async (req,res)=>{
         
       }
     }
+    const pageMeta = applyPagination(request, query, req, 'Webcast_Mst.EventStartDateTime DESC');
+    query = pageMeta.query;
     try {
   
          request.query(query,(err,result)=>{
@@ -1088,7 +1091,8 @@ exports.getVirtualMeetingList = async (req,res)=>{
             else{
   
   
-              const formattedResult = result.recordset.map((item) => {
+              const { rows, pagination } = extractPagination(result.recordset, pageMeta);
+              const formattedResult = rows.map((item) => {
                 const rawDate = new Date(item.EventStartDateTime);
                 const luxonDate = DateTime.fromJSDate(rawDate, { zone: 'utc' });
                 
@@ -1144,7 +1148,7 @@ exports.getVirtualMeetingList = async (req,res)=>{
                 };
             });
                 
-                res.status(200).json({ message: 'Fetch Virtual meeting with status successfully', errorCode:"1", data: formattedResult });
+                res.status(200).json({ message: 'Fetch Virtual meeting with status successfully', errorCode:"1", data: formattedResult, ...(pagination ? { pagination } : {}) });
             }
         })
         
@@ -1369,6 +1373,8 @@ exports.getPhysicalMeetingList = async (req,res)=>{
             }
     }
    
+    const pageMeta = applyPagination(request, query, req, 'Webcast_Mst.EventStartDateTime DESC');
+    query = pageMeta.query;
     try {
   
          request.query(query,(err,result)=>{
@@ -1386,7 +1392,8 @@ exports.getPhysicalMeetingList = async (req,res)=>{
             else{
   
   
-              const formattedResult = result.recordset.map((item) => {
+              const { rows, pagination } = extractPagination(result.recordset, pageMeta);
+              const formattedResult = rows.map((item) => {
                 const rawDate = new Date(item.EventStartDateTime);
                 const luxonDate = DateTime.fromJSDate(rawDate, { zone: 'utc' });
                 
@@ -1439,7 +1446,7 @@ exports.getPhysicalMeetingList = async (req,res)=>{
                 };
             });
                 
-                res.status(200).json({ message: 'Fetch physical meeting with status successfully', errorCode:"1", data: formattedResult });
+                res.status(200).json({ message: 'Fetch physical meeting with status successfully', errorCode:"1", data: formattedResult, ...(pagination ? { pagination } : {}) });
             }
         })
         
@@ -1547,6 +1554,8 @@ exports.getVirtualMeetingListWithClient = async (req,res)=>{
     }
   
         
+    const pageMeta = applyPagination(request, query, req, 'Webcast_Mst.EventStartDateTime DESC');
+    query = pageMeta.query;
     try {
   
          request.query(query,(err,result)=>{
@@ -1563,7 +1572,8 @@ exports.getVirtualMeetingListWithClient = async (req,res)=>{
             }
             else{
 
-              const formattedResult = result.recordset.map((item) => {
+              const { rows, pagination } = extractPagination(result.recordset, pageMeta);
+              const formattedResult = rows.map((item) => {
                 const rawDate = new Date(item.EventStartDateTime);
                 const luxonDate = DateTime.fromJSDate(rawDate, { zone: 'utc' });
                 
@@ -1621,7 +1631,7 @@ exports.getVirtualMeetingListWithClient = async (req,res)=>{
                 };
             });
                 
-                res.status(200).json({ message: 'Fetch Virtual meeting with status successfully', errorCode:"1", data: formattedResult });
+                res.status(200).json({ message: 'Fetch Virtual meeting with status successfully', errorCode:"1", data: formattedResult, ...(pagination ? { pagination } : {}) });
             }
         })
         
@@ -1715,6 +1725,8 @@ exports.getPhysicalMeetingListWithClient = async (req,res)=>{
    }
 
    
+    const pageMeta = applyPagination(request, query, req, 'Webcast_Mst.EventStartDateTime DESC');
+    query = pageMeta.query;
     try {
   
          request.query(query,(err,result)=>{
@@ -1732,7 +1744,8 @@ exports.getPhysicalMeetingListWithClient = async (req,res)=>{
             else{
   
   
-              const formattedResult = result.recordset.map((item) => {
+              const { rows, pagination } = extractPagination(result.recordset, pageMeta);
+              const formattedResult = rows.map((item) => {
                 const rawDate = new Date(item.EventStartDateTime);
                 const luxonDate = DateTime.fromJSDate(rawDate, { zone: 'utc' });
                 
@@ -1783,7 +1796,7 @@ exports.getPhysicalMeetingListWithClient = async (req,res)=>{
                 };
             });
                 
-                res.status(200).json({ message: 'Fetch physical meeting with status successfully', errorCode:"1", data: formattedResult });
+                res.status(200).json({ message: 'Fetch physical meeting with status successfully', errorCode:"1", data: formattedResult, ...(pagination ? { pagination } : {}) });
             }
         })
         

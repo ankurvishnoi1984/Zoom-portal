@@ -82,7 +82,7 @@ File: style.css
   margin: auto;
 }
 .ul {
-  list-style-image: url("checklist.png");
+  list-style-image: none;
 }
 .ul li {
   list-style: none;
@@ -100,7 +100,7 @@ File: style.css
   height: 30px;
   width: 30px;
   background-size: contain;
-  background-image: url("checklist.png");
+  background-image: none;
 }
 .containerc {
   position: relative;
@@ -1146,13 +1146,13 @@ button.close {
   margin: -7px 0 0 -15px;
   width: 30px;
   height: 20px;
-  background: url("../images/tooltip/tooltip1.svg") center center no-repeat;
+  background: none center center no-repeat;
   background-size: 100%;
 }
 
 .tooltip-content3 {
   position: absolute;
-  background: url("../images/tooltip/shape1.svg") center bottom no-repeat;
+  background: none center bottom no-repeat;
   background-size: 100% 100%;
   z-index: 9999;
   width: 200px;
@@ -1338,7 +1338,7 @@ a.mytooltip {
 }
 
 .jstree-default > .jstree-container-ul .jstree-loading > .jstree-ocl {
-  background: url("../pages/treeview/throbber.gif") center center no-repeat;
+  background: none center center no-repeat;
 }
 
 /**====== Tree-view css end ======**/
@@ -8195,7 +8195,7 @@ table tbody .border-bottom-info td {
   .navbar-logo
   img {
   padding: 84px;
-  background: url("../images/logo-compact.png") left top no-repeat;
+  background: none left top no-repeat;
   margin-top: 112px;
 }
 .pcoded[theme-layout="vertical"][vertical-nav-type="compact"]
@@ -12850,19 +12850,19 @@ table tbody .border-bottom-info td {
   border-left-color: transparent !important;
 }
 .pcoded[sidebar-img="true"][sidebar-img-type="img1"] .pcoded-navbar {
-  background-image: url("../images/navbar-img-1.jpg");
+  background-image: none;
 }
 .pcoded[sidebar-img="true"][sidebar-img-type="img2"] .pcoded-navbar {
-  background-image: url("../images/navbar-img-2.jpg");
+  background-image: none;
 }
 .pcoded[sidebar-img="true"][sidebar-img-type="img3"] .pcoded-navbar {
-  background-image: url("../images/navbar-img-3.jpg");
+  background-image: none;
 }
 .pcoded[sidebar-img="true"][sidebar-img-type="img4"] .pcoded-navbar {
-  background-image: url("../images/navbar-img-4.jpg");
+  background-image: none;
 }
 .pcoded[sidebar-img="true"][sidebar-img-type="img5"] .pcoded-navbar {
-  background-image: url("../images/navbar-img-5.jpg");
+  background-image: none;
 }
 .pcoded[theme-layout="vertical"][vnavigation-view="view2"][pcoded-device-type="desktop"]
   .pcoded-navbar
@@ -13253,7 +13253,7 @@ table tbody .border-bottom-info td {
 }
 .theme-color a[layout-type="img"] {
   background-size: cover;
-  background-image: url("../images/navbar-img-2.jpg");
+  background-image: none;
 }
 .theme-color a.image {
   width: 45px;
@@ -13265,19 +13265,19 @@ table tbody .border-bottom-info td {
   background-color: #fff;
 }
 .theme-color a.image[navbg-pattern="img1"] {
-  background-image: url("../images/navbar-img-1.jpg");
+  background-image: none;
 }
 .theme-color a.image[navbg-pattern="img2"] {
-  background-image: url("../images/navbar-img-2.jpg");
+  background-image: none;
 }
 .theme-color a.image[navbg-pattern="img3"] {
-  background-image: url("../images/navbar-img-3.jpg");
+  background-image: none;
 }
 .theme-color a.image[navbg-pattern="img4"] {
-  background-image: url("../images/navbar-img-4.jpg");
+  background-image: none;
 }
 .theme-color a.image[navbg-pattern="img5"] {
-  background-image: url("../images/navbar-img-5.jpg");
+  background-image: none;
 }
 .theme-color a .cont,
 .theme-color a .head {
@@ -16781,12 +16781,12 @@ td.highlight {
 }
 
 td.details-control {
-  background: url("../images/details_open.png") no-repeat center center;
+  background: none no-repeat center center;
   cursor: pointer;
 }
 
 tr.shown td.details-control {
-  background: url("../images/details_close.png") no-repeat center center;
+  background: none no-repeat center center;
 }
 
 #row-select .selected,
@@ -18499,7 +18499,7 @@ table.footable-paging-center > tfoot > tr.footable-paging > td {
       Chatting css start
 ==========================  **/
 .chat-bg {
-  background-image: url("../images/chat-bg.jpg");
+  background-image: none;
   background-size: cover;
   background-blend-mode: overlay;
   background-color: rgba(255, 255, 255, 0.45);

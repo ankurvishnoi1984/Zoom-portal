@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import "../../../style/css/sb-admin-2.min.css";
-import axios from "axios";
-import { BASEURL } from "../constant/constant";
-import * as XLSX from "xlsx/xlsx.mjs";
-
+import api from "../constant/api";
 import "./dashboard.css";
-//import Chart from "chart.js/auto";
-import "react-toastify/dist/ReactToastify.css";
-import { Bar } from "react-chartjs-2";
 import Loader from "../utils/Loader";
 import toast from "react-hot-toast";
 
@@ -59,7 +53,7 @@ function Dashboard() {
 
   const getVirtualMeetingCount = async ()=>{
     try {
-       const res = await axios.post(`${BASEURL}/admin/getVirtualMeetingCount`,{
+       const res = await api.post(`/admin/getVirtualMeetingCount`,{
          sdate : sDate, 
          edate : eDate,
          filterBy,
@@ -77,7 +71,7 @@ function Dashboard() {
 
   const getPhysicalMeetingCount = async ()=>{
     try {
-       const res = await axios.post(`${BASEURL}/admin/getPhysicalMeetingCount`,{
+       const res = await api.post(`/admin/getPhysicalMeetingCount`,{
          sdate:sDate, 
          edate:eDate,
          filterBy,
@@ -97,7 +91,7 @@ function Dashboard() {
   const getVirtualMeetingRecord = async ()=>{
     setLoading(true);
     try {
-       const res = await axios.post(`${BASEURL}/admin/getAllMeetingWithClient`,{
+       const res = await api.post(`/admin/getAllMeetingWithClient`,{
          sdate:sDate, 
          edate:eDate,
          filterBy,
@@ -120,7 +114,7 @@ function Dashboard() {
 
   const getVirtualMeetingRecordDept = async (clientToUse)=>{
     try {
-       const res = await axios.post(`${BASEURL}/admin/getAllMeetingWithClient`,{
+       const res = await api.post(`/admin/getAllMeetingWithClient`,{
          sdate:sDate, 
          edate:eDate,
          filterBy,
@@ -141,7 +135,7 @@ function Dashboard() {
 
   const getPhysicalMeetingRecord = async ()=>{
     try {
-       const res = await axios.post(`${BASEURL}/admin/getPhysicalMeetingWithClient`,{
+       const res = await api.post(`/admin/getPhysicalMeetingWithClient`,{
          sdate:sDate, 
          edate:eDate,
          filterBy,
@@ -160,7 +154,7 @@ function Dashboard() {
 
   const getPhysicalMeetingRecordDept = async (clientToUse)=>{
     try {
-       const res = await axios.post(`${BASEURL}/admin/getPhysicalMeetingWithClient`,{
+       const res = await api.post(`/admin/getPhysicalMeetingWithClient`,{
          sdate:sDate, 
          edate:eDate,
          filterBy,
@@ -232,7 +226,7 @@ function Dashboard() {
   
   const getClient = async()=>{
       try {
-          const res = await axios.get(`${BASEURL}/auth/getClient`);
+          const res = await api.get(`/auth/getClient`);
           console.log("inside get client",res);
           if(res.data.errorCode ==1){
             setClientList(res.data.data);
@@ -243,7 +237,7 @@ function Dashboard() {
   }
   const getDepartment = async(clientToUse)=>{
     try {
-        const res = await axios.post(`${BASEURL}/auth/getDepartment`,{clientId:clientToUse});
+        const res = await api.post(`/auth/getDepartment`,{clientId:clientToUse});
         console.log("depatment responce", res)
         if(res.data.errorCode ==1){
           setDepartmentList(res.data.data);
@@ -301,7 +295,8 @@ function Dashboard() {
   
   
   // for excel file download
-    const handelReportDownload = () => {
+    const handelReportDownload = async () => {
+      const XLSX = await import("xlsx/xlsx.mjs");
       // Define custom column headers
       const headers = [
         "Client Name",
@@ -340,9 +335,10 @@ function Dashboard() {
   
     const handelSingalReportDownload = async (id) => {
       try {
+        const XLSX = await import("xlsx/xlsx.mjs");
         let res;
         if(meetingType ==='physical'){
-         res = await axios.post(`${BASEURL}/admin/getPhysicalMeetingWithClientId`, 
+         res = await api.post(`/admin/getPhysicalMeetingWithClientId`, 
             { sdate:sDate, 
               edate:eDate,
               filterBy,
@@ -386,7 +382,7 @@ function Dashboard() {
              XLSX.writeFile(wb, `PhysicalMeetingClientWiseData_${rn}.xlsx`);
         }
         else{
-           res = await axios.post(`${BASEURL}/admin/getVirtualMeetingWithClientId`, 
+           res = await api.post(`/admin/getVirtualMeetingWithClientId`, 
             { sdate:sDate, 
               edate:eDate,
               filterBy,
@@ -441,10 +437,11 @@ function Dashboard() {
 
 
     const handelSingalDepartMentReportDownload = async (id,EventType=null) => {
+      const XLSX = await import("xlsx/xlsx.mjs");
       try {
         let res;
         if(meetingType ==='physical' || EventType == 'EVTPHYSICAL'){
-         res = await axios.post(`${BASEURL}/admin/getPhysicalMeetingWithClientId`, 
+         res = await api.post(`/admin/getPhysicalMeetingWithClientId`, 
             { sdate:sDate, 
               edate:eDate,
               filterBy,
@@ -492,7 +489,7 @@ function Dashboard() {
              XLSX.writeFile(wb, `PhysicalMeetingClientWiseData_${rn}.xlsx`);
         }
         else{
-           res = await axios.post(`${BASEURL}/admin/getVirtualMeetingWithClientId`, 
+           res = await api.post(`/admin/getVirtualMeetingWithClientId`, 
             { sdate:sDate, 
               edate:eDate,
               filterBy,
@@ -580,7 +577,7 @@ function Dashboard() {
     //   setLoading(true)
     // }
     try {
-       const res = await axios.post(`${BASEURL}/admin/getAllVirtualMeetingWithClient`,{
+       const res = await api.post(`/admin/getAllVirtualMeetingWithClient`,{
          sdate:sDate, 
          edate:eDate,
          searchName:'',
@@ -623,7 +620,7 @@ function Dashboard() {
     }
     //setLoading(true)
     try {
-       const res = await axios.post(`${BASEURL}/admin/getAllPhysicalMeetingWithClient`,{
+       const res = await api.post(`/admin/getAllPhysicalMeetingWithClient`,{
          sdate:sDate, 
          edate:eDate,
          searchName:'', 

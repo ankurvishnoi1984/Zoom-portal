@@ -1,8 +1,7 @@
 import ConfirmationPopup from "../popup/Popup";
 import "./group.css";
 import { useEffect, useState } from "react";
-import axios from "axios";
-import { BASEURL} from "../constant/constant";
+import api from "../constant/api";
 import toast from "react-hot-toast";
 
 
@@ -32,7 +31,7 @@ function EditModel({ setEditUserModel, empData, getfun }) {
     setShowConfirmation(false);
     setEditUserModel(false);
     try {
-      const res = await axios.post(`${BASEURL}/auth/updateDepartmentWithId`, {
+      const res = await api.post(`/auth/updateDepartmentWithId`, {
         name,
         departmentId:id,
       });

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import "../../../style/css/sb-admin-2.min.css";
-import axios from "axios";
-import { BASEURL} from "../constant/constant";
+import api from "../constant/api";
 import "./group.css";
 import ConfirmationPopup from "../popup/Popup";
 import EditModel from "./editGroupModel";
@@ -64,7 +63,7 @@ function Group() {
         return;
       }
       try {
-        const res = await axios.post(`${BASEURL}/auth/addClient`,{
+        const res = await api.post(`/auth/addClient`,{
           clientName,
           contactPerson,
           contactNumber
@@ -90,7 +89,7 @@ function Group() {
   const handleConfirmGroupDel = async () => {
     setShowConfirmationGroupDel(false);
     try {
-      const res = await axios.post(`${BASEURL}/auth/deleteClient`, {clientId:delGroupId});
+      const res = await api.post(`/auth/deleteClient`, {clientId:delGroupId});
 
       if (res.data.errorCode == "1") {
         toast.success("Client Deleted successfully");
@@ -135,7 +134,7 @@ function Group() {
   const handleConfirmDel = async () => {
     setShowConfirmationDel(false);
     try {
-      const res = await axios.post(`${BASEURL}/auth/deleteDepartment`, {departmentId:delId});
+      const res = await api.post(`/auth/deleteDepartment`, {departmentId:delId});
 
       if (res.data.errorCode == "1") {
         toast.success("Department Deleted successfully");
@@ -173,7 +172,7 @@ function Group() {
     setShowConfirmation(false);
     setAddUserModel(false);
     try {
-      const res = await axios.post(`${BASEURL}/auth/addDepartment`, {
+      const res = await api.post(`/auth/addDepartment`, {
         departmentName,
         clientId:clientId1
       });
@@ -217,7 +216,7 @@ function Group() {
 
 const getAllClient = async()=>{
       try {
-          const res = await axios.get(`${BASEURL}/auth/getClient?searchName=${searchQuery}`);
+          const res = await api.get(`/auth/getClient?searchName=${searchQuery}`);
           if(res.data.errorCode ==1){
             setClientList(res.data.data);
           }
@@ -228,7 +227,7 @@ const getAllClient = async()=>{
   const getDepartmentList = async()=>{
      setLoading(true)
     try {
-        const res = await axios.post(`${BASEURL}/auth/getDepartment`,{clientId});
+        const res = await api.post(`/auth/getDepartment`,{clientId});
         if(res.data.errorCode ==1){
           setDepartmentList(res.data.data);
         }

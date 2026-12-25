@@ -1,68 +1,75 @@
-
+import { Suspense, lazy } from 'react'
 import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 import './App.css'
-import Dashboard from './components/dashboard/Dashboard'
 import Login from './components/login/Login'
 import Head from './components/body/Head'
-
-import MeetingDetails from './components/addMeeting/MeetingDetails'
-import PhysicalMeeting from './components/addMeeting/PhysicalMeeting'
-import EditPhysicalMeeting from './components/editMeeting/PhysicalMeeting'
-import EditVirtualMeeting from './components/editMeeting/VertualMeeting'
-import VirtualMeeting from './components/addMeeting/VirtualMeeting'
-import { ToastContainer} from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import AdminProtectdRoute from './protectedroutes/protect'
-import MeetingDetails1 from './components/addMeeting/MeetingDetails1'
+import Loader from './utils/Loader'
 
+const Dashboard = lazy(() => import('./components/dashboard/Dashboard'))
+const VirtualMeeting = lazy(() => import('./components/addMeeting/VirtualMeeting'))
+const PhysicalMeeting = lazy(() => import('./components/addMeeting/PhysicalMeeting'))
+const MeetingDetails = lazy(() => import('./components/addMeeting/MeetingDetails'))
+const MeetingDetails1 = lazy(() => import('./components/addMeeting/MeetingDetails1'))
+const EditPhysicalMeeting = lazy(() => import('./components/editMeeting/PhysicalMeeting'))
+const EditVirtualMeeting = lazy(() => import('./components/editMeeting/VertualMeeting'))
+
+const withProtectedLazy = (Component) => (
+  <AdminProtectdRoute>
+    <Suspense fallback={<Loader />}>
+      <Component />
+    </Suspense>
+  </AdminProtectdRoute>
+)
+
+const appRouter = createBrowserRouter([
+  {
+    path: '/',
+    element: <Login />,
+  },
+  {
+    path: '/',
+    element: <Head />,
+    children: [
+      {
+        path: '/dashboard',
+        element: withProtectedLazy(Dashboard),
+      },
+      {
+        path: '/virtualMeeting',
+        element: withProtectedLazy(VirtualMeeting),
+      },
+      {
+        path: '/physicalMeeting',
+        element: withProtectedLazy(PhysicalMeeting),
+      },
+      {
+        path: '/meetingDetails/:id',
+        element: withProtectedLazy(MeetingDetails),
+      },
+      {
+        path: '/meetingDetails1/:id',
+        element: withProtectedLazy(MeetingDetails1),
+      },
+      {
+        path: '/editPhysicalMeeting/:id',
+        element: withProtectedLazy(EditPhysicalMeeting),
+      },
+      {
+        path: '/editVirtualMeeting/:id',
+        element: withProtectedLazy(EditVirtualMeeting),
+      },
+    ],
+  },
+])
 
 function App() {
-  
-  const appRouter = createBrowserRouter([
-    {
-      path:'/',
-      element:<Login/>
-    },
-    {
-     path:'/',
-     element:<Head/>,
-     children:[
-      {
-        path:'/dashboard',
-        element:<AdminProtectdRoute><Dashboard/></AdminProtectdRoute>
-      },
-      {
-        path:'/virtualMeeting',
-        element: <AdminProtectdRoute><VirtualMeeting/></AdminProtectdRoute> 
-      },
-      {
-        path:'/physicalMeeting',
-        element: <AdminProtectdRoute><PhysicalMeeting/></AdminProtectdRoute> 
-      },
-      {
-        path:'/meetingDetails/:id',
-        element:<AdminProtectdRoute><MeetingDetails/></AdminProtectdRoute>  
-      },
-      {
-        path:'/meetingDetails1/:id',
-        element:<AdminProtectdRoute><MeetingDetails1/></AdminProtectdRoute>  
-      },
-      {
-        path:'/editPhysicalMeeting/:id',
-        element: <AdminProtectdRoute><EditPhysicalMeeting/></AdminProtectdRoute>  
-      },
-      {
-        path:'/editVirtualMeeting/:id',
-        element: <AdminProtectdRoute><EditVirtualMeeting/></AdminProtectdRoute>  
-      }
-     ]
-    }
-  ])
- 
   return (
     <>
-     <RouterProvider router={appRouter}/>
-     <ToastContainer autoClose={3000}/>
+      <RouterProvider router={appRouter} />
+      <ToastContainer autoClose={3000} />
     </>
   )
 }

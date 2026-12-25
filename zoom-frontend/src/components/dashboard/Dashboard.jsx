@@ -1,12 +1,12 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
-import { API_URL } from "../../utils/constant";
+import api from "../../utils/api";
 import { toast } from "react-toastify";
 import Loader from "../../utils/Loader";
-import * as XLSX from 'xlsx/xlsx.mjs';
 import ConfirmationPopup from "../popup/Popup";
 import { LoginContext } from "../../context/LoginContext";
+
+const PAGE_SIZE = 20;
 
 const Dashboard = () => {
   const [currentTab, setCurrentTab] = useState(1);
@@ -23,8 +23,10 @@ const Dashboard = () => {
   const [completePhysicalMeet, setCompletePhysicalMeet] = useState({});
   const [completeVirtualMeet, setCompleteVirtualMeet] = useState({});
 
-  const [virtualMeetingData, setAllVirtualMeetingData] = useState([])
-  const [physicalMeetingData, setAllPhysicalMeetingData] = useState([])
+  const [virtualPage, setVirtualPage] = useState(1);
+  const [physicalPage, setPhysicalPage] = useState(1);
+  const [virtualPagination, setVirtualPagination] = useState({ page: 1, totalPages: 1, totalCount: 0 });
+  const [physicalPagination, setPhysicalPagination] = useState({ page: 1, totalPages: 1, totalCount: 0 });
 
   const [meetingState, setMeetingState] = useState("upcoming")
   const [meetingState1, setMeetingState1] = useState("upcoming")
@@ -52,7 +54,7 @@ const Dashboard = () => {
   console.log("userid", userId)
   async function getTotalPhysical(){
     try {
-      const res = await axios.post(`${API_URL}/physicalMeeting/getTotalMeet`,{sdate,edate,roleId});
+      const res = await api.post(`/physicalMeeting/getTotalMeet`,{sdate,edate,roleId});
       if(res.data.errorCode==="1"){
         setTotalPhysicalMeet(res.data.data[0])
       }
@@ -63,7 +65,7 @@ const Dashboard = () => {
 
   async function getTotalVirtual(){
     try {
-      const res = await axios.post(`${API_URL}/virtualMeet/getTotalMeet`,{sdate,edate,roleId});
+      const res = await api.post(`/virtualMeet/getTotalMeet`,{sdate,edate,roleId});
       if(res.data.errorCode==="1"){
         setTotalVirtualMeet(res.data.data[0])
       }
@@ -76,7 +78,7 @@ const Dashboard = () => {
 
   async function getUpcomingPhysical(){
     try {
-      const res = await axios.post(`${API_URL}/physicalMeeting/getTotalUpcoming`,{sdate,edate,roleId});
+      const res = await api.post(`/physicalMeeting/getTotalUpcoming`,{sdate,edate,roleId});
       if(res.data.errorCode==="1"){
         setUpcomingPhysicalMeet(res.data.data[0])
       }
@@ -87,7 +89,7 @@ const Dashboard = () => {
   
   async function getUpcomingVirtual(){
     try {
-      const res = await axios.post(`${API_URL}/virtualMeet/getTotalUpcoming`,{sdate,edate,roleId});
+      const res = await api.post(`/virtualMeet/getTotalUpcoming`,{sdate,edate,roleId});
       if(res.data.errorCode==="1"){
         setUpcomingVirtualMeet(res.data.data[0])
       }
@@ -99,7 +101,7 @@ const Dashboard = () => {
 
   async function getCompletePhysical(){
     try {
-      const res = await axios.post(`${API_URL}/physicalMeeting/getTotalCompleted`,{sdate,edate,roleId});
+      const res = await api.post(`/physicalMeeting/getTotalCompleted`,{sdate,edate,roleId});
       if(res.data.errorCode==="1"){
         setCompletePhysicalMeet(res.data.data[0])
       }
@@ -110,7 +112,7 @@ const Dashboard = () => {
 
   async function getCompleteVirtual(){
     try {
-      const res = await axios.post(`${API_URL}/virtualMeet/getTotalCompleted`,{sdate,edate,roleId});
+      const res = await api.post(`/virtualMeet/getTotalCompleted`,{sdate,edate,roleId});
       if(res.data.errorCode==="1"){
         setCompleteVirtualMeet(res.data.data[0])
       }
@@ -137,41 +139,55 @@ const Dashboard = () => {
   };
 
 
-  const getAllPhysicalMeeting = async () => {
-   
-
+  const getAllPhysicalMeeting = async (page = physicalPage) => {
     try {
-     setLoader(true)
-      const res = await axios.post(`${API_URL}/physicalMeeting/getMeetingWithStatus`, {mtype:meetingState1,searchName:searchName1,userId,roleId,sdate,edate});
-       
-      if(res.data.errorCode == "1"){
+      setLoader(true)
+      const res = await api.post(`/physicalMeeting/getMeetingWithStatus`, {
+        mtype: meetingState1,
+        searchName: searchName1,
+        userId,
+        roleId,
+        sdate,
+        edate,
+        page,
+        limit: PAGE_SIZE,
+      });
 
+      if(res.data.errorCode == "1"){
         setAllPhysicalMeeting(res.data.data);
-        setLoader(false)
+        if (res.data.pagination) setPhysicalPagination(res.data.pagination);
       }
     } catch (error) {
-      setLoader(false)
       console.log(error);
+    } finally {
+      setLoader(false)
     }
   };
 
 
-  const getAllVirtualMeeting = async () => {
-    
+  const getAllVirtualMeeting = async (page = virtualPage) => {
     try {
       setLoader(true)
-      const res = await axios.post(`${API_URL}/virtualMeet/getMeetingWithStatus`,{mtype:meetingState,searchName,roleId,userId,sdate,edate});
-      
+      const res = await api.post(`/virtualMeet/getMeetingWithStatus`, {
+        mtype: meetingState,
+        searchName,
+        roleId,
+        userId,
+        sdate,
+        edate,
+        page,
+        limit: PAGE_SIZE,
+      });
+
       if(res.data.errorCode=="1"){
         setAllVirtualMeeting(res.data.data);
-        setLoader(false)
+        if (res.data.pagination) setVirtualPagination(res.data.pagination);
       }
-      
     } catch (error) {
-      setLoader(false)
       console.log(error);
+    } finally {
+      setLoader(false)
     }
-
   };
 
   const phandelMeetingDelete = async (id) => {
@@ -186,8 +202,8 @@ const Dashboard = () => {
       setShowConfirmation(false);
       setLoader(true)
       console.log("inside delete", meetingId)
-      const res = await axios.patch(
-            `${API_URL}/physicalMeeting/deleteMeeting/${id}`
+      const res = await api.patch(
+            `/physicalMeeting/deleteMeeting/${id}`
           );
           if(res.data.errorCode=="1"){
             toast.success("Physical Meeting Deleted")
@@ -221,8 +237,8 @@ const Dashboard = () => {
     try {
       setShowConfirmation1(false);
       setLoader(true)
-       const res = await axios.post(
-        `${API_URL}/virtualMeet/deleteMeeting`,{hostId:accountId,mid:vmeetingId,wcid: wccode});
+       const res = await api.post(
+        `/virtualMeet/deleteMeeting`,{hostId:accountId,mid:vmeetingId,wcid: wccode});
       if(res.data.errorCode=="1"){
         toast.success("Virtual Meeting Deleted")
        }
@@ -233,108 +249,77 @@ const Dashboard = () => {
       setLoader(false)
     } 
   }
-  // for report download 
-
-  const getVirtualMeetingData = async () => {
-    try {
-      const res = await axios.post(`${API_URL}/virtualMeet/getMeetingData`,{sdate,edate,roleId,userId});
-
-      setAllVirtualMeetingData(res.data.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const getPhysicalMeetingData = async () => {
-    try {
-      const res = await axios.post(`${API_URL}/physicalMeeting/getMeetingData`,{sdate,edate,roleId,userId});
-
-      setAllPhysicalMeetingData(res.data.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-  
-  useEffect(()=>{
-     getPhysicalMeetingData();
-     getVirtualMeetingData();
-  },[])
-
-  
-
-
-  
   const handelOptionChange = (e)=>{
+    setVirtualPage(1)
     setMeetingState(e.target.value)
   }
 
   const handelOptionChange1 = (e)=>{
+    setPhysicalPage(1)
     setMeetingState1(e.target.value)
   }
   
-  const  handelSearchByDate = async ()=>{
-
+  const handelSearchByDate = async ()=>{
     setLoader(true)
-   await getTotalPhysical();
-   await getTotalVirtual();
-   await getUpcomingPhysical();
-   await getUpcomingVirtual();
-   await getCompletePhysical();
-   await getCompleteVirtual();
-   await getVirtualMeetingData();
-   await getPhysicalMeetingData();
+    setVirtualPage(1)
+    setPhysicalPage(1)
+    await Promise.all([
+      getTotalPhysical(),
+      getTotalVirtual(),
+      getUpcomingPhysical(),
+      getUpcomingVirtual(),
+      getCompletePhysical(),
+      getCompleteVirtual(),
+      getAllVirtualMeeting(1),
+      getAllPhysicalMeeting(1),
+    ]);
     setLoader(false)
   }
  
   useEffect(()=>{
-    getAllVirtualMeeting();
-  },[meetingState])
+    getAllVirtualMeeting(virtualPage);
+  },[meetingState, virtualPage])
 
   useEffect(()=>{
-    getAllPhysicalMeeting();
-  },[meetingState1])
+    getAllPhysicalMeeting(physicalPage);
+  },[meetingState1, physicalPage])
 
   useEffect(()=>{
-    
-    let timer =setTimeout(()=>{
-      getAllVirtualMeeting();
-    },1000)
-    
-    return ()=>{
-      clearTimeout(timer)
-    }
+    let timer = setTimeout(()=>{
+      if (virtualPage !== 1) setVirtualPage(1);
+      else getAllVirtualMeeting(1);
+    }, 500)
+    return () => clearTimeout(timer)
   },[searchName])
 
   useEffect(()=>{
-    
-    let timer =setTimeout(()=>{
-      getAllPhysicalMeeting();
-    },1000)
-    
-    return ()=>{
-      clearTimeout(timer)
-    }
+    let timer = setTimeout(()=>{
+      if (physicalPage !== 1) setPhysicalPage(1);
+      else getAllPhysicalMeeting(1);
+    }, 500)
+    return () => clearTimeout(timer)
   },[searchName1])
 
-  console.log("inside meeting data",virtualMeetingData,physicalMeetingData)
-  
-  const handelPhysicalMeetDownload = ()=>{
-    // Define custom column headers
-     const headers = [
-      'Meeting Id',
-      'Meeting Title',
-      'Meeting Start Date',
-      'Meeting Start Time',
-      'Meeting Location',
-      'Speaker Name',
-      'Speaker Designation',
-      'Coordinator Name',
-      'Coordinator Mobile',
-         
+  const handelPhysicalMeetDownload = async ()=>{
+    try {
+      setLoader(true);
+      const [res, XLSX] = await Promise.all([
+        api.post(`/physicalMeeting/getMeetingData`, { sdate, edate, roleId, userId }),
+        import('xlsx/xlsx.mjs'),
+      ]);
+      const rows = res.data?.data || [];
+      const headers = [
+        'Meeting Id',
+        'Meeting Title',
+        'Meeting Start Date',
+        'Meeting Start Time',
+        'Meeting Location',
+        'Speaker Name',
+        'Speaker Designation',
+        'Coordinator Name',
+        'Coordinator Mobile',
       ];
-
-      // Map the data to match the custom column headers
-      const mappedData = physicalMeetingData.map(item => ({
+      const mappedData = rows.map(item => ({
         'Meeting Id' : item.WcCode,
         'Meeting Title' :item.Title,
         'Meeting Start Date' : item.EventStartDate,
@@ -344,53 +329,58 @@ const Dashboard = () => {
         'Speaker Designation':item.SpkDesignation,
         'Coordinator Name' : item.Name,
         'Coordinator Mobile' : item.Mobile
-        
       }));
-  
       const ws = XLSX.utils.json_to_sheet(mappedData, { header: headers });
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Data');
       XLSX.writeFile(wb, 'PhysicalMeetingData.xlsx');
+    } catch (error) {
+      console.log(error);
+      toast.error('Failed to download report');
+    } finally {
+      setLoader(false);
+    }
+  }
 
-    
-    
-   }
-
-   const handelVirtulMeetDownload = ()=>{
-    // Define custom column headers
-    
-    const headers = [
-      'Meeting Id',
-      'Meeting Title',
-      'Meeting Start Date',
-      'Meeting Start Time',
-      'Speaker Name',
-      'Speaker Designation',
-      'Coordinator Name',
-      'Coordinator Mobile',
-       
-    ];
-
-    // Map the data to match the custom column headers
-    const mappedData = virtualMeetingData.map(item => ({
-      'Meeting Id' : item.WcCode,
-      'Meeting Title' :item.Title,
-      'Meeting Start Date' : item.EventStartDate,
-      'Meeting Start Time' : item.EventStartTime,
-      'Speaker Name':item.SpkName,
-      'Speaker Designation':item.SpkDesignation,
-      'Coordinator Name' : item.Name,
-      'Coordinator Mobile' : item.Mobile
-      
-    }));
-
-    const ws = XLSX.utils.json_to_sheet(mappedData, { header: headers });
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Data');
-    XLSX.writeFile(wb, 'VirtualMeetingData.xlsx');
-
-    
-   }
+  const handelVirtulMeetDownload = async ()=>{
+    try {
+      setLoader(true);
+      const [res, XLSX] = await Promise.all([
+        api.post(`/virtualMeet/getMeetingData`, { sdate, edate, roleId, userId }),
+        import('xlsx/xlsx.mjs'),
+      ]);
+      const rows = res.data?.data || [];
+      const headers = [
+        'Meeting Id',
+        'Meeting Title',
+        'Meeting Start Date',
+        'Meeting Start Time',
+        'Speaker Name',
+        'Speaker Designation',
+        'Coordinator Name',
+        'Coordinator Mobile',
+      ];
+      const mappedData = rows.map(item => ({
+        'Meeting Id' : item.WcCode,
+        'Meeting Title' :item.Title,
+        'Meeting Start Date' : item.EventStartDate,
+        'Meeting Start Time' : item.EventStartTime,
+        'Speaker Name':item.SpkName,
+        'Speaker Designation':item.SpkDesignation,
+        'Coordinator Name' : item.Name,
+        'Coordinator Mobile' : item.Mobile
+      }));
+      const ws = XLSX.utils.json_to_sheet(mappedData, { header: headers });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data');
+      XLSX.writeFile(wb, 'VirtualMeetingData.xlsx');
+    } catch (error) {
+      console.log(error);
+      toast.error('Failed to download report');
+    } finally {
+      setLoader(false);
+    }
+  }
 
    // for role code 
 
@@ -408,7 +398,7 @@ const Dashboard = () => {
     
       if(roleId ==="101"){
 
-        const res = await axios.get(`${API_URL}/auth/getClient`);
+        const res = await api.get(`/auth/getClient`);
      
       
       if(res?.data?.errorCode === "1"){
@@ -421,7 +411,7 @@ const Dashboard = () => {
     }
     else{
 
-      const res = await axios.post(`${API_URL}/auth/getClientAdmin`,{userId});
+      const res = await api.post(`/auth/getClientAdmin`,{userId});
    
     
     if(res?.data?.errorCode === "1"){
@@ -447,11 +437,11 @@ const Dashboard = () => {
 
       let res;
       if(roleId==="101"){
-         res = await axios.post(`${API_URL}/auth/getDepartment`,{clientId:clientValue});
+         res = await api.post(`/auth/getDepartment`,{clientId:clientValue});
 
       }
       else{
-        res = await axios.post(`${API_URL}/auth/getDepartment`,{clientId:client[0].client_code});
+        res = await api.post(`/auth/getDepartment`,{clientId:client[0].client_code});
 
       }
       
@@ -855,6 +845,31 @@ const Dashboard = () => {
 
           </table>
         </div>
+        {virtualPagination.totalPages > 1 && (
+          <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-gray-50 text-sm">
+            <span className="text-gray-600">
+              Page {virtualPagination.page} of {virtualPagination.totalPages} ({virtualPagination.totalCount} meetings)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={virtualPage <= 1}
+                onClick={() => setVirtualPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1 rounded border border-gray-300 bg-white disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={virtualPage >= virtualPagination.totalPages}
+                onClick={() => setVirtualPage((p) => p + 1)}
+                className="px-3 py-1 rounded border border-gray-300 bg-white disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   ) : (
@@ -976,6 +991,31 @@ const Dashboard = () => {
 
       </table>
     </div>
+    {physicalPagination.totalPages > 1 && (
+      <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-gray-50 text-sm">
+        <span className="text-gray-600">
+          Page {physicalPagination.page} of {physicalPagination.totalPages} ({physicalPagination.totalCount} meetings)
+        </span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={physicalPage <= 1}
+            onClick={() => setPhysicalPage((p) => Math.max(1, p - 1))}
+            className="px-3 py-1 rounded border border-gray-300 bg-white disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            disabled={physicalPage >= physicalPagination.totalPages}
+            onClick={() => setPhysicalPage((p) => p + 1)}
+            className="px-3 py-1 rounded border border-gray-300 bg-white disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    )}
   </div>
 </div>
   )}

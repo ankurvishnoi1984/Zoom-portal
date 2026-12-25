@@ -2,8 +2,7 @@ import React, { useContext, useReducer, useState } from 'react';
 
 // import '../../../assets/css/style.css'
 // import '../../../assets/css/bootstrap/css/bootstrap.min.css'
-import axios from 'axios';
-import { API_URL } from '../../utils/constant';
+import api from '../../utils/api';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
@@ -25,7 +24,7 @@ const Login = () => {
     }
        
     try {
-       const res = await axios.post(`${API_URL}/auth/login`,{username,password});
+       const res = await api.post(`/auth/login`,{username,password});
         
        if(res?.data?.errorCode == "1"){
         

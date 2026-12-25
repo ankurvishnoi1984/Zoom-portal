@@ -7,7 +7,7 @@ const phases = {
 };
 
 // Update this number as each phase is completed.
-const COMPLETED_UP_TO_PHASE = 2;
+const COMPLETED_UP_TO_PHASE = 3;
 
 async function main() {
   const arg = process.argv[2];

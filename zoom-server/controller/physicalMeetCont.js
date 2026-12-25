@@ -2,6 +2,7 @@ const sql = require('mssql');
 const { DateTime } = require('luxon');
 const { connectToDatabase } = require('../config/dbConnection');
 const logger = require("../utils/logger");
+const { applyPagination, extractPagination } = require("../utils/pagination");
 
 
 
@@ -93,7 +94,9 @@ exports.getMeeting = async (req, res) => {
     request.input("Etype", sql.VarChar, "EVTPHYSICAL");
     request.input("y", sql.VarChar, "Y");
 
-    const query = 'SELECT WcCode, Title, EventStartDateTime, EventEndDateTime FROM Webcast_Mst where EventType = @Etype and EventStatus = @y';
+    const baseQuery = 'SELECT WcCode, Title, EventStartDateTime, EventEndDateTime FROM Webcast_Mst where EventType = @Etype and EventStatus = @y';
+    const pageMeta = applyPagination(request, baseQuery, req, 'WcCode DESC');
+    const query = pageMeta.query;
 
     try {
         request.query(query, (err, result) => {
@@ -108,7 +111,8 @@ exports.getMeeting = async (req, res) => {
                     getMessageInfo: "An internal server error occurred"
                 });
             } else {
-                const formattedResult = result.recordset.map((item) => {
+                const { rows, pagination } = extractPagination(result.recordset, pageMeta);
+                const formattedResult = rows.map((item) => {
                     const rawDate = new Date(item.EventStartDateTime);
                     
                    // const currentDate = DateTime.now().toFormat('yyyy-MM-dd\'T\'HH:mm:ss');
@@ -153,7 +157,7 @@ exports.getMeeting = async (req, res) => {
                 
 
                 logger.info('physical meeting get successfully');
-                res.status(200).json({ message: 'Fetch meeting successfully', data: formattedResult });
+                res.status(200).json({ message: 'Fetch meeting successfully', data: formattedResult, ...(pagination ? { pagination } : {}) });
             }
         });
     } catch (error) {
@@ -232,6 +236,9 @@ exports.getMeetingWithStatus = async (req,res)=>{
         }
     }
    
+    const pageMeta = applyPagination(request, query, req, 'EventStartDateTime DESC');
+    query = pageMeta.query;
+   
     try {
   
          request.query(query,(err,result)=>{
@@ -247,9 +254,9 @@ exports.getMeetingWithStatus = async (req,res)=>{
               });
             }
             else{
+              const { rows, pagination } = extractPagination(result.recordset, pageMeta);
   
-  
-              const formattedResult = result.recordset.map((item) => {
+              const formattedResult = rows.map((item) => {
                 const rawDate = new Date(item.EventStartDateTime);
                 const luxonDate = DateTime.fromJSDate(rawDate, { zone: 'utc' });
                 
@@ -296,8 +303,7 @@ exports.getMeetingWithStatus = async (req,res)=>{
             });
                 
                 logger.info('physical meeting with status get successfully');
-                //console.log("virtual meet formated result",formattedResult)
-                res.status(200).json({ message: 'Fetch physical meeting with status successfully', errorCode:"1", data: formattedResult });
+                res.status(200).json({ message: 'Fetch physical meeting with status successfully', errorCode:"1", data: formattedResult, ...(pagination ? { pagination } : {}) });
             }
         })
         
