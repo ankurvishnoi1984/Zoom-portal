@@ -31,6 +31,7 @@ const Login = () => {
         
         console.log("inside handelLogin",res)
        
+        sessionStorage.setItem('token',res?.data?.responseData?.token)
         sessionStorage.setItem('IsAdminLoggedIn',true)
         sessionStorage.setItem('userId',res?.data?.responseData?.userId)
         sessionStorage.setItem('roleId',res?.data?.responseData?.roleCode)

@@ -1,6 +1,8 @@
 const sql = require('mssql');
 const logger = require('../utils/logger')
 const { DateTime } = require('luxon');
+const { verifyPassword, upgradeToHash } = require('../utils/password');
+const { signToken } = require('../middleware/requireAuth');
 
 
 exports.UserLogin = async (req, res) => {
@@ -8,57 +10,52 @@ exports.UserLogin = async (req, res) => {
     const request = new sql.Request();
 
     request.input('username', sql.VarChar, username);
-    request.input('password', sql.VarChar, password);
 
-    //const query = 'select username, password, userid from [user_mst] where username = @username  and password = @password';
-     
-    const query = `SELECT u.username, u.password, u.userid, r.role_code
+    const query = `SELECT u.password, u.userid, r.role_code
     FROM [user_mst] u
     INNER JOIN [User_Role_Mapping] r ON u.userid = r.userid
-    WHERE u.username = @username AND u.password = @password`
+    WHERE u.username = @username`
 
     try {
+        logger.info(`Login attempt for user: ${username}`);
 
-        logger.info(`Incoming request: ${req.method} ${req.url},
-         Request body: ${JSON.stringify(req.body)}`);
-       
-        request.query(query, (err, result) => {
-            if (err) {
-                logger.error(`Error in /controller/authenticateCont/UserLogin: ${err.message}. SQL query: ${query}`);
-                return res.status(500).json({
-                    errorCode: "",
-                    errorDetail: err,
-                    responseData: {},
-                    status: "ERROR",
-                    details: "An internal server error occurred",
-                    getMessageInfo: "An internal server error occurred"
-                });
-            } else if (result.recordset.length === 0) {
-                logger.warn('Invalid Username or Password');
-                return res.status(401).json({
-                    errorCode: "0",
-                    errorDetail: "Invalid Username or Password",
-                    responseData: {},
-                    status: "ERROR",
-                    details: "UNAUTHORIZED",
-                    getMessageInfo: "Invalid Username or Password"
-                });
-            } else {
-                console.log(result);
-                return res.json({
-                    errorCode: "1",
-                    errorDetail: "",
-                    responseData: {
-                        message: "Login successful",
-                        userId: result?.recordset[0]?.userid,
-                        roleCode: result?.recordset[0]?.role_code
-
-                    },
-                    status: "SUCCESS",
-                    details: "",
-                    getMessageInfo: ""
-                });
+        const result = await request.query(query);
+        let user = null;
+        for (const row of result.recordset) {
+            if (await verifyPassword(password, row.password)) {
+                user = row;
+                break;
             }
+        }
+
+        if (!user) {
+            logger.warn('Invalid Username or Password');
+            return res.status(401).json({
+                errorCode: "0",
+                errorDetail: "Invalid Username or Password",
+                responseData: {},
+                status: "ERROR",
+                details: "UNAUTHORIZED",
+                getMessageInfo: "Invalid Username or Password"
+            });
+        }
+
+        await upgradeToHash({ table: 'user_mst', idColumn: 'userid', id: user.userid, plain: password, stored: user.password });
+
+        const token = signToken({ type: 'user', id: user.userid, role: user.role_code });
+
+        return res.json({
+            errorCode: "1",
+            errorDetail: "",
+            responseData: {
+                message: "Login successful",
+                userId: user.userid,
+                roleCode: user.role_code,
+                token
+            },
+            status: "SUCCESS",
+            details: "",
+            getMessageInfo: ""
         });
     } catch (error) {
         logger.error(`Error in /controller/UserLogin: ${error.message}.`);

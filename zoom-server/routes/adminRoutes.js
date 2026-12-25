@@ -2,9 +2,12 @@
 const express  = require('express');
 const { UserLogin, getAllMeetingCounts, getAllPhysicalMeetingCounts, getAllMeetingWithClientCounts, getVirtualMeetingList, getPhysicalMeetingList, getAllPhysicalMeetingWithClientCounts, getVirtualMeetingListWithClient, getPhysicalMeetingListWithClient } = require('../controller/adminCont');
 
+const { requireAdmin } = require('../middleware/requireAuth');
+
 const router = express.Router();
 
 router.post('/login',UserLogin);
+router.use(requireAdmin());
 router.post('/getVirtualMeetingCount',getAllMeetingCounts)
 router.post('/getPhysicalMeetingCount',getAllPhysicalMeetingCounts)
 router.post('/getAllMeetingWithClient', getAllMeetingWithClientCounts)

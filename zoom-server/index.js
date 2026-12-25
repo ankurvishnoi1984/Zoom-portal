@@ -1,27 +1,29 @@
+require('dotenv').config({ path: require('path').join(__dirname, '.env'), quiet: true });
+
 const sql = require('mssql');
 const express = require('express');
 const app = express();
 const { DateTime } = require('luxon');
 const multer = require('multer');
-const axios = require('axios');
 const cors = require('cors');
 const path = require("path");
 const { join } = require('path');
 const { createWriteStream } = require('fs');
-const querystring = require('querystring');
 
 const helmet = require('helmet')
+const logger = require('./utils/logger');
+const { requireAuth } = require('./middleware/requireAuth');
 
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean);
+app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
 
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}))
 
-app.use(express.json()) 
-app.use(helmet())
-app.use(express.json({ limit: '500mb' }));
-app.use(express.urlencoded({ limit: '500mb', extended: true }));
-helmet({
-  crossOriginResourcePolicy: false,
-})
+const bodyLimit = process.env.BODY_LIMIT || '10mb';
+app.use(express.json({ limit: bodyLimit }));
+app.use(express.urlencoded({ limit: bodyLimit, extended: true }));
 
 app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-cache');
@@ -40,41 +42,42 @@ const AdminRoutes = require('./routes/adminRoutes')
 
 const { connectToDatabase } = require('./config/dbConnection');
 const { addSpeaker, updateSpeaker } = require('./controller/speakerDetlCont');
-// const { appendSheet } = require('./config/googleSheet');
 
-// multer configuration
-
-
+// Uploaded images stay public so <img> tags can load them without a token.
 const uploadsfile = path.join(__dirname, "./uploads/speaker");
 app.use("/uploads/speaker",express.static(uploadsfile));
 
-
 const posterImage = path.join(__dirname, "./uploads/poster");
 app.use("/uploads/poster",express.static(posterImage));
+
+// multer configuration
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
+
+const uniqueFileName = (file) => {
+  const safeName = path.basename(file.originalname).replace(/[^\w.\-]/g, '_');
+  return Date.now() + Math.random().toString() + safeName;
+};
+
+const imageFilter = function (req, file, cb) {
+  if (ALLOWED_IMAGE_TYPES.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    const error = new Error("Only JPG, PNG or WEBP images are allowed.");
+    error.status = 400;
+    cb(error, false);
+  }
+};
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
       cb(null, path.join(__dirname,"./uploads"))
     },
     filename: function (req, file, cb) {
-      const uniquePrefix = Date.now()+ Math.random().toString();
-      cb(null, file.originalname)
+      cb(null, uniqueFileName(file))
     }
   })
-
-  // file filter to set image type
-const imageFilter = function (req, file, cb) {
-  console.log("fldjsfkj",file);
-  if (
-    file.mimetype === "image/jpeg" ||
-    file.mimetype === "image/png"
-  ) {
-    cb(null, true);
-  } else {
-    cb(new Error("Only JPG and PNG files are allowed."), false);
-  }
-};
-
 
   // storage for speaker image upload 
 
@@ -83,15 +86,18 @@ const imageFilter = function (req, file, cb) {
       cb(null, path.join(__dirname,"./uploads/speaker"))
     },
     filename: function (req, file, cb) {
-      const uniquePrefix = Date.now()+ Math.random().toString();
-      cb(null, uniquePrefix+file.originalname)
+      cb(null, uniqueFileName(file))
     }
   })
 
-  const upload1 = multer({ storage: storage1,  limits:{fieldSize:1024*1024*5}})
+  const uploadLimits = { fieldSize: MAX_UPLOAD_SIZE, fileSize: MAX_UPLOAD_SIZE };
+  const upload1 = multer({ storage: storage1, fileFilter: imageFilter, limits: uploadLimits })
   
-  const upload = multer({ storage: storage ,  limits:{fieldSize:1024*1024*5}})
+  const upload = multer({ storage: storage, fileFilter: imageFilter, limits: uploadLimits })
 
+
+// Every route below needs a valid login token (except the login routes).
+app.use(requireAuth);
 
 // All Routes
 
@@ -113,108 +119,6 @@ app.use('/admin', AdminRoutes)
 
 app.post('/speaker/addSpeaker', upload1.single('image'),addSpeaker);
 app.patch('/speaker/updateSpeaker/:id',upload1.single('image'),updateSpeaker)
-
-// app.get('/', function (req, res) {
-   
-//     var sql = require("mssql");
-
-//     // config for your database
-//     var config = {
-//         user: 'dhananjay',
-//         password: 'test',
-//         server: 'DESKTOP-JOBSO4H\\SQLEXPRESS', 
-//         database: 'TestDB',
-//         port:1433,
-//         options: {
-//             encrypt: true,
-//             trustServerCertificate: true, // Add this line
-//           }, 
-//     };
-
-//     // connect to your database
-//     sql.connect(config, function (err) {
-    
-//         if (err) console.log(err);
-
-//         // create Request object
-//         var request = new sql.Request();
-           
-//         // query to the database and get the records
-//         request.query('select * from test_table', function (err, recordset) {
-            
-//             if (err) console.log("inside error",err)
-
-//             // send records as a response
-//             res.send(recordset);
-            
-//         });
-//     });
-// });
-
-
-
-// const generateZoomAccessToken = async(req, res, next) => {
-      
-//     console.log("inside genrate token",req.body)
-//     let clientId;
-//     let clientSecret;
-//     let account_id;
-//     if(req.body.hostId=='JisF5lPDS-KmvRZyjZJpsg'){
-//       clientId = 'QOl4K_fVQjmiMRFM7GZVmA';
-//       clientSecret = 'FgnJKucg3hKRe2qBRbp6AelGLu0PQYV4';
-//       account_id = 'JoDFYK7KTnqqFAoeTnVtog'
-//     }
-//     else if(req.body.hostId =="HsfQ5vNsSoSgNbDhjHkWCg"){
-
-//         clientId = 'F7SjQUPuQ_GQVSZt8APJZA';
-//         clientSecret = 'GS6647LvZ2qOY3vCia6gYepTks9f2ivo';
-//         account_id = 'ZylnKw9ARbiwIs8V8mLtrA'
-//     }
-//     else{
-//         clientId = 'QOl4K_fVQjmiMRFM7GZVmA';
-//         clientSecret = 'FgnJKucg3hKRe2qBRbp6AelGLu0PQYV4';
-//         account_id = 'JoDFYK7KTnqqFAoeTnVtog' 
-//     }
-//     //const clientId = 'QOl4K_fVQjmiMRFM7GZVmA'; // Replace with your Zoom app's Client ID
-//     //const clientSecret = 'FgnJKucg3hKRe2qBRbp6AelGLu0PQYV4'; // Replace with your Zoom app's Client Secret
-    
-//     // Define the Zoom OAuth token endpoint
-//     const tokenUrl = `https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${account_id}`;
-    
-//     // Create a Base64-encoded string for HTTP Basic Authentication
-//     const authHeader = `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`;
-    
-//     // Define the data to be sent in the request body
-//     const requestData = querystring.stringify({
-//       // Include any additional parameters as needed
-//       // ...
-//     });
-    
-//     // Define the headers for the POST request
-//     const headers = {
-//       'Authorization': authHeader,
-//       'Content-Type': 'application/x-www-form-urlencoded',
-//     };
-    
-  
-//       try {
-//         // Send a POST request to the Zoom OAuth token endpoint
-//         const response = await axios.post(tokenUrl, requestData, { headers });
-    
-//         // Extract the access token from the response
-//         //console.log(response.data)
-//         const accessToken = response.data.access_token;
-//         req.zoomAccessToken = accessToken;
-//         //console.log('Access Token:', accessToken);
-    
-//         // Handle the access token and use it for API requests
-//         // ...
-//       } catch (error) {
-//         console.error('Error getting access token:', error);
-//       }
-
-//     next();
-//   };
 
 
 app.get('/', async (req, res) => {
@@ -718,12 +622,21 @@ app.use((req, res) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  const status = err instanceof multer.MulterError ? 400 : (err.status || err.statusCode || 500);
+  if (status < 500) {
+    return res.status(status).json({ errorCode: "0", errorDetail: err.message, error: err.message });
+  }
+  logger.error(err.stack);
   res.status(500).json({ error: 'Something went wrong' });
 });
 
 
-const server = app.listen(5000, function () {
-    console.log(`Server is running.. on port ${5000}`);
-    connectToDatabase();
-});
+const PORT = Number(process.env.PORT) || 5000;
+if (require.main === module) {
+  app.listen(PORT, function () {
+      console.log(`Server is running.. on port ${PORT}`);
+      connectToDatabase();
+  });
+}
+
+module.exports = app;

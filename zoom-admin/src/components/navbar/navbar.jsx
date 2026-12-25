@@ -30,8 +30,7 @@ function Navbar({ children }) {
   };
 
   const handleLogoutConfirm = () => {
-    sessionStorage.removeItem("IsAdminLoggedIn");
-    sessionStorage.removeItem('userId');
+    sessionStorage.clear();
     navigate("/");
   };
 

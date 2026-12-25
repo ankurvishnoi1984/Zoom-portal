@@ -24,6 +24,7 @@ const Login = () => {
             const roleId  = res.data.responseData.roleCode;
             const departmentId  = res.data.responseData.departmentCode;
 
+            sessionStorage.setItem("token", res.data.responseData.token);
             sessionStorage.setItem("IsAdminLoggedIn","true");
             sessionStorage.setItem('userId',userId);
             sessionStorage.setItem('clientId',clientId);

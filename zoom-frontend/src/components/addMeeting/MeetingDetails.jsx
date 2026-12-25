@@ -6,6 +6,7 @@ import moment from "moment";
 //import { WhatsappIcon, WhatsappShareButton } from 'react-share';
 import { useParams } from "react-router-dom";
 import { API_URL } from "../../utils/constant";
+import { getAuthHeader } from "../../utils/axiosAuth";
 import { toast } from "react-toastify";
 import Loader from "../../utils/Loader";
 
@@ -785,6 +786,7 @@ const MeetingDetails = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...getAuthHeader(),
         },
         body: JSON.stringify(eventData),
       });
@@ -828,6 +830,7 @@ const MeetingDetails = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...getAuthHeader(),
         },
         body: JSON.stringify(eventData),
       });
@@ -869,6 +872,7 @@ const MeetingDetails = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...getAuthHeader(),
         },
         body: JSON.stringify(eventData),
       });
@@ -915,6 +919,7 @@ const MeetingDetails = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...getAuthHeader(),
         },
         body: JSON.stringify(eventData),
       });

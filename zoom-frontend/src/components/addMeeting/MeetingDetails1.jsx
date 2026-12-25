@@ -5,6 +5,7 @@ import axios from "axios";
 
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../utils/constant";
+import { getAuthHeader } from "../../utils/axiosAuth";
 import { toast } from "react-toastify";
 import Loader from "../../utils/Loader";
 import moment from "moment";
@@ -1398,6 +1399,7 @@ const pdfDownload = async () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...getAuthHeader(),
         },
         body: JSON.stringify(eventData),
       });
@@ -1441,6 +1443,7 @@ const pdfDownload = async () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...getAuthHeader(),
         },
         body: JSON.stringify(eventData),
       });
@@ -1482,6 +1485,7 @@ const pdfDownload = async () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...getAuthHeader(),
         },
         body: JSON.stringify(eventData),
       });
@@ -1528,6 +1532,7 @@ const pdfDownload = async () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...getAuthHeader(),
         },
         body: JSON.stringify(eventData),
       });

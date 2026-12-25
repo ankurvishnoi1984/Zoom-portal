@@ -2,6 +2,10 @@ const sql = require('mssql');
 const { DateTime } = require('luxon');
 const logger = require("../utils/logger");
 const fs = require('fs')
+const path = require('path')
+
+const speakerImagePath = (imgname) =>
+    path.join(__dirname, '../uploads/speaker', path.basename(String(imgname || '')));
 
 
 exports.addSpeaker = async (req,res)=>{
@@ -137,7 +141,7 @@ exports.updateSpeaker = async (req,res)=>{
 
     if (filename) {
         
-        fs.unlink(`./uploads/speaker/${imgname}`, (unlinkErr) => {
+        fs.unlink(speakerImagePath(imgname), (unlinkErr) => {
           if (unlinkErr) {
             console.error('Error deleting image: ', unlinkErr);
           }
@@ -212,7 +216,7 @@ exports.deleteSpeaker = async (req,res)=>{
                 
               logger.info('Speaker Delete Successfully')  
               res.status(200).json({msg:'Speaker Delete Successfully',errorCode:"1"})
-              fs.unlink(`./uploads/speaker/${imgname}`, (unlinkErr) => {
+              fs.unlink(speakerImagePath(imgname), (unlinkErr) => {
                 if (unlinkErr) {
                   console.error('Error deleting image: ', unlinkErr);
                 }

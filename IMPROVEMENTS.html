@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Netcast Meeting Portal - Improvement Plan</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1f2a44;
+    --muted: #5b6785;
+    --primary: #2f6fed;
+    --red: #e5484d;
+    --orange: #f59f00;
+    --green: #2f9e44;
+    --purple: #7950f2;
+    --border: #e3e8f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #2f6fed, #7950f2);
+    color: #fff;
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 8px; font-size: 2.2rem; }
+  header p { margin: 0; opacity: 0.92; font-size: 1.05rem; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin: 24px 0;
+    box-shadow: 0 2px 8px rgba(31, 42, 68, 0.05);
+  }
+  h2 { margin-top: 0; font-size: 1.5rem; }
+  h3 { margin-bottom: 6px; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; gap: 16px; }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    background: #fbfcff;
+  }
+  .card h3 { margin-top: 0; }
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .tag.red { background: var(--red); }
+  .tag.orange { background: var(--orange); }
+  .tag.green { background: var(--green); }
+  .tag.purple { background: var(--purple); }
+  .tag.blue { background: var(--primary); }
+  ul { padding-left: 20px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  .illustration { text-align: center; margin: 18px 0 4px; }
+  .illustration svg { max-width: 100%; height: auto; }
+  .note {
+    background: #fff8e6;
+    border-left: 4px solid var(--orange);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+  .step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin: 14px 0;
+  }
+  .step .num {
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+  th { background: #f0f4fc; }
+  footer { text-align: center; color: var(--muted); padding: 24px; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Netcast Meeting Portal</h1>
+  <p>What this project is, and a simple plan to make it safer, faster, and cleaner</p>
+</header>
+
+<main>
+
+  <!-- 1. WHAT IS THIS -->
+  <section>
+    <h2>1. What is this project?</h2>
+    <p>
+      This is <strong>Netcast's meeting and webcast portal</strong>. Staff use it to plan
+      <strong>virtual Zoom meetings</strong> and <strong>physical events</strong> for clients
+      (often pharma-style teams). It is an <strong>internal tool</strong>. There is no public
+      attendee website in this code.
+    </p>
+
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="tag blue">zoom-frontend</span>
+        <h3>Daily work app</h3>
+        <ul>
+          <li>Login and dashboard</li>
+          <li>Create / edit virtual and physical meetings</li>
+          <li>Add speakers and posters</li>
+          <li>Set registration form fields</li>
+          <li>Send email and calendar invites</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag purple">zoom-admin</span>
+        <h3>Admin and reports app</h3>
+        <ul>
+          <li>Dashboard with counts</li>
+          <li>Summary reports and Excel export</li>
+          <li>Manage clients and departments</li>
+          <li>Some old pages are hidden or unused</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag green">zoom-server</span>
+        <h3>Backend API</h3>
+        <ul>
+          <li>Node.js + Express</li>
+          <li>SQL Server database</li>
+          <li>Talks to Zoom to create meetings</li>
+          <li>Sends emails</li>
+          <li>Stores speaker and poster images</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>How the parts connect</h3>
+    <div class="illustration">
+      <svg width="860" height="300" viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture diagram">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#5b6785"/>
+          </marker>
+        </defs>
+        <rect x="20" y="30" width="180" height="70" rx="12" fill="#e7f0ff" stroke="#2f6fed"/>
+        <text x="110" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2a44">zoom-frontend</text>
+        <text x="110" y="82" text-anchor="middle" font-size="12" fill="#5b6785">Staff use this</text>
+
+        <rect x="20" y="190" width="180" height="70" rx="12" fill="#efe9ff" stroke="#7950f2"/>
+        <text x="110" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2a44">zoom-admin</text>
+        <text x="110" y="242" text-anchor="middle" font-size="12" fill="#5b6785">Admins use this</text>
+
+        <rect x="340" y="110" width="170" height="80" rx="12" fill="#e6f7ea" stroke="#2f9e44"/>
+        <text x="425" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2a44">zoom-server</text>
+        <text x="425" y="166" text-anchor="middle" font-size="12" fill="#5b6785">API (port 5000)</text>
+
+        <rect x="650" y="10" width="190" height="60" rx="12" fill="#fff4e0" stroke="#f59f00"/>
+        <text x="745" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2a44">SQL Server DB</text>
+
+        <rect x="650" y="120" width="190" height="60" rx="12" fill="#fff4e0" stroke="#f59f00"/>
+        <text x="745" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2a44">Zoom (meetings)</text>
+
+        <rect x="650" y="230" width="190" height="60" rx="12" fill="#fff4e0" stroke="#f59f00"/>
+        <text x="745" y="266" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2a44">Email + file uploads</text>
+
+        <line x1="200" y1="65" x2="338" y2="135" stroke="#5b6785" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="200" y1="225" x2="338" y2="165" stroke="#5b6785" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="510" y1="125" x2="648" y2="45" stroke="#5b6785" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="510" y1="150" x2="648" y2="150" stroke="#5b6785" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="510" y1="175" x2="648" y2="255" stroke="#5b6785" stroke-width="2" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. MAIN PROBLEMS -->
+  <section>
+    <h2>2. What we found (in plain words)</h2>
+    <table>
+      <tr><th>Area</th><th>Problem</th><th>Risk</th></tr>
+      <tr>
+        <td>Secrets</td>
+        <td>Database, Zoom, and email passwords are written inside code files</td>
+        <td><span class="tag red">High</span></td>
+      </tr>
+      <tr>
+        <td>Login</td>
+        <td>Login does not give a token. Most API calls need no proof of login. Passwords look like plain text in the database.</td>
+        <td><span class="tag red">High</span></td>
+      </tr>
+      <tr>
+        <td>Logs</td>
+        <td>Login requests (including password) are written to logs</td>
+        <td><span class="tag red">High</span></td>
+      </tr>
+      <tr>
+        <td>Open access</td>
+        <td>CORS is open to everyone. Request size limit is 500 MB.</td>
+        <td><span class="tag orange">Medium</span></td>
+      </tr>
+      <tr>
+        <td>Speed</td>
+        <td>Lists load all rows (no pages). Old themes load jQuery and many chart files.</td>
+        <td><span class="tag orange">Medium</span></td>
+      </tr>
+      <tr>
+        <td>Config</td>
+        <td>API URLs are hardcoded (localhost vs production). No real <code>.env</code> use.</td>
+        <td><span class="tag orange">Medium</span></td>
+      </tr>
+      <tr>
+        <td>Code quality</td>
+        <td>Huge files (1000 to 2000 lines), copy-paste code, dead code, almost no tests, default README</td>
+        <td><span class="tag green">Low to Medium</span></td>
+      </tr>
+    </table>
+    <div class="note">
+      <strong>Important:</strong> Any password or key that was already in the code should be treated as
+      <em>leaked</em>. Create new ones and replace the old ones.
+    </div>
+  </section>
+
+  <!-- 3. SAFETY -->
+  <section>
+    <h2>3. Safety first <span class="tag red">Do first</span></h2>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Today (risky)</h3>
+        <div class="illustration">
+          <svg width="300" height="170" viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Unsafe setup">
+            <rect x="10" y="30" width="90" height="50" rx="8" fill="#ffe8e8" stroke="#e5484d"/>
+            <text x="55" y="60" text-anchor="middle" font-size="12" fill="#1f2a44">Anyone</text>
+            <rect x="200" y="30" width="90" height="50" rx="8" fill="#e6f7ea" stroke="#2f9e44"/>
+            <text x="245" y="60" text-anchor="middle" font-size="12" fill="#1f2a44">API</text>
+            <line x1="100" y1="55" x2="198" y2="55" stroke="#e5484d" stroke-width="3"/>
+            <text x="150" y="45" text-anchor="middle" font-size="11" fill="#e5484d">no token</text>
+            <rect x="100" y="110" width="100" height="40" rx="8" fill="#fff4e0" stroke="#f59f00"/>
+            <text x="150" y="135" text-anchor="middle" font-size="11" fill="#1f2a44">Passwords in code</text>
+          </svg>
+        </div>
+        <ul>
+          <li>Open API calls</li>
+          <li>Secrets inside source files</li>
+          <li>Password in logs</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Goal (safer)</h3>
+        <div class="illustration">
+          <svg width="300" height="170" viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Safe setup">
+            <rect x="10" y="30" width="90" height="50" rx="8" fill="#e7f0ff" stroke="#2f6fed"/>
+            <text x="55" y="60" text-anchor="middle" font-size="12" fill="#1f2a44">Logged-in user</text>
+            <rect x="200" y="30" width="90" height="50" rx="8" fill="#e6f7ea" stroke="#2f9e44"/>
+            <text x="245" y="60" text-anchor="middle" font-size="12" fill="#1f2a44">API</text>
+            <line x1="100" y1="55" x2="198" y2="55" stroke="#2f9e44" stroke-width="3"/>
+            <text x="150" y="45" text-anchor="middle" font-size="11" fill="#2f9e44">token</text>
+            <rect x="100" y="110" width="100" height="40" rx="8" fill="#e6f7ea" stroke="#2f9e44"/>
+            <text x="150" y="135" text-anchor="middle" font-size="11" fill="#1f2a44">Secrets in .env</text>
+          </svg>
+        </div>
+        <ul>
+          <li>Token on every private call</li>
+          <li>Secrets only in <code>.env</code></li>
+          <li>No passwords in logs</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>To-do list</h3>
+    <ul>
+      <li>Move DB, Zoom, and email credentials to <code>.env</code> and add <code>.env</code> to <code>.gitignore</code></li>
+      <li>Replace all exposed keys and passwords with new ones</li>
+      <li>Stop logging passwords</li>
+      <li>Add token login (for example JWT) and check it on private routes</li>
+      <li>Check role (admin, super admin) on the server, not only from request body</li>
+      <li>Hash passwords in the database</li>
+      <li>Allow only your real website addresses in CORS</li>
+      <li>Lower request size limit from 500 MB to a sensible size</li>
+      <li>Accept only JPG/PNG uploads, with file size limits and unique file names</li>
+      <li>Do not send host passwords and Zoom links in public GET responses</li>
+    </ul>
+  </section>
+
+  <!-- 4. SPEED -->
+  <section>
+    <h2>4. Make it faster and lighter <span class="tag orange">Next</span></h2>
+
+    <div class="illustration">
+      <svg width="760" height="190" viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pagination idea">
+        <text x="20" y="25" font-size="14" font-weight="700" fill="#1f2a44">Before: load everything</text>
+        <g fill="#ffe8e8" stroke="#e5484d">
+          <rect x="20" y="40" width="300" height="14" rx="3"/>
+          <rect x="20" y="58" width="300" height="14" rx="3"/>
+          <rect x="20" y="76" width="300" height="14" rx="3"/>
+          <rect x="20" y="94" width="300" height="14" rx="3"/>
+          <rect x="20" y="112" width="300" height="14" rx="3"/>
+          <rect x="20" y="130" width="300" height="14" rx="3"/>
+          <rect x="20" y="148" width="300" height="14" rx="3"/>
+        </g>
+        <text x="20" y="180" font-size="12" fill="#e5484d">Slow with many meetings</text>
+
+        <text x="420" y="25" font-size="14" font-weight="700" fill="#1f2a44">After: load 20 at a time</text>
+        <g fill="#e6f7ea" stroke="#2f9e44">
+          <rect x="420" y="40" width="300" height="14" rx="3"/>
+          <rect x="420" y="58" width="300" height="14" rx="3"/>
+          <rect x="420" y="76" width="300" height="14" rx="3"/>
+        </g>
+        <g fill="#f0f4fc" stroke="#2f6fed">
+          <rect x="480" y="110" width="32" height="26" rx="5"/>
+          <rect x="520" y="110" width="32" height="26" rx="5"/>
+          <rect x="560" y="110" width="32" height="26" rx="5"/>
+        </g>
+        <text x="496" y="128" text-anchor="middle" font-size="12" fill="#1f2a44">1</text>
+        <text x="536" y="128" text-anchor="middle" font-size="12" fill="#1f2a44">2</text>
+        <text x="576" y="128" text-anchor="middle" font-size="12" fill="#1f2a44">3</text>
+        <text x="420" y="180" font-size="12" fill="#2f9e44">Fast and easy on the server</text>
+      </svg>
+    </div>
+
+    <ul>
+      <li><strong>Pagination</strong> on meeting lists and report APIs</li>
+      <li><strong>Remove unused theme files</strong> (about 22 MB each in admin and frontend: jQuery, old charts, maps, SCSS)</li>
+      <li><strong>Lazy-load heavy pages</strong> (Excel, PDF, poster image download) with <code>React.lazy</code></li>
+      <li><strong>Fix static files</strong> in the Vite app so CSS from <code>/assets</code> loads correctly (move to <code>public/</code> or import in code)</li>
+      <li>Use one shared API helper (axios instance) instead of many copy-pasted calls</li>
+      <li>Remove unused packages (for example <code>react-share</code>, <code>body-parser</code>, <code>googleapis</code>, <code>msnodesqlv8</code> if unused)</li>
+      <li>Reduce <code>console.log</code> calls on production</li>
+    </ul>
+  </section>
+
+  <!-- 5. CLEANUP -->
+  <section>
+    <h2>5. Clean up the code <span class="tag purple">Then</span></h2>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Split big files</h3>
+        <p class="muted">Example sizes</p>
+        <ul>
+          <li><code>MeetingDetails1.jsx</code> about 2000 lines</li>
+          <li><code>adminCont.js</code> about 1900 lines</li>
+          <li><code>virtualMeetCont.js</code> about 1700 lines</li>
+          <li><code>dashboard.jsx</code> about 1300 lines</li>
+        </ul>
+        <p>Break them into small parts: list, form, poster, email, calendar.</p>
+      </div>
+      <div class="card">
+        <h3>Fix known bugs</h3>
+        <ul>
+          <li>Login uses <code>handelSetUserId</code> that does not exist (frontend)</li>
+          <li>Logout leaves role / client data behind (admin)</li>
+          <li>Excel export may always pick "Virtual" because of a shadowed variable (admin)</li>
+          <li>Zoom token step continues even when token fetch fails (server)</li>
+          <li>Two routes share the same <code>/</code> path (frontend router: double check)</li>
+          <li>Admin pages that import missing folders (<code>EmployeeData</code>, <code>ActivDates</code>)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Remove duplicates</h3>
+        <ul>
+          <li>Add vs edit physical meeting screens</li>
+          <li>Virtual vs physical controllers on server</li>
+          <li>Two login controllers on server</li>
+          <li>Dashboard vs summary report fetching in admin</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Document it</h3>
+        <ul>
+          <li>Write a real README per project</li>
+          <li>How to run locally</li>
+          <li>List of <code>.env</code> settings (names only, no secrets)</li>
+          <li>Roles: what 200 / 201 / 202 / 101 mean</li>
+          <li>Rename typos (<code>genral</code>, <code>Vertual</code>, <code>handel</code>) with care</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. LATER -->
+  <section>
+    <h2>6. Later, if you want <span class="tag green">Optional</span></h2>
+    <ul>
+      <li>Automatic tests for login and create / edit meeting</li>
+      <li>One shared design instead of mixing old Bootstrap themes and Tailwind</li>
+      <li>Cloud storage for speaker and poster images instead of local disk</li>
+      <li>Database change scripts (migrations) so the schema is documented</li>
+      <li>Merge shared UI logic between frontend and admin</li>
+    </ul>
+  </section>
+
+  <!-- 7. ORDER -->
+  <section>
+    <h2>7. Suggested order of work</h2>
+
+    <div class="step"><div class="num">1</div>
+      <div><strong>Secrets and login protection</strong><br/><span class="muted">Biggest risk. Do this before anything else.</span></div>
+    </div>
+    <div class="step"><div class="num">2</div>
+      <div><strong>Config and README</strong><br/><span class="muted"><code>.env</code>, API URLs per environment, how to run each app.</span></div>
+    </div>
+    <div class="step"><div class="num">3</div>
+      <div><strong>Speed</strong><br/><span class="muted">Pagination, remove unused assets, lazy-load heavy pages.</span></div>
+    </div>
+    <div class="step"><div class="num">4</div>
+      <div><strong>Code cleanup and bug fixes</strong><br/><span class="muted">Split big files, remove duplicates and dead code.</span></div>
+    </div>
+    <div class="step"><div class="num">5</div>
+      <div><strong>Tests and nicer UI</strong><br/><span class="muted">Optional polish once the base is solid.</span></div>
+    </div>
+
+    <div class="illustration">
+      <svg width="860" height="120" viewBox="0 0 860 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Roadmap">
+        <line x1="40" y1="60" x2="820" y2="60" stroke="#c9d3ea" stroke-width="4"/>
+        <circle cx="80" cy="60" r="18" fill="#e5484d"/><text x="80" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+        <circle cx="260" cy="60" r="18" fill="#f59f00"/><text x="260" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+        <circle cx="440" cy="60" r="18" fill="#f59f00"/><text x="440" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+        <circle cx="620" cy="60" r="18" fill="#7950f2"/><text x="620" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">4</text>
+        <circle cx="780" cy="60" r="18" fill="#2f9e44"/><text x="780" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">5</text>
+        <text x="80" y="100" text-anchor="middle" font-size="12" fill="#1f2a44">Safety</text>
+        <text x="260" y="100" text-anchor="middle" font-size="12" fill="#1f2a44">Config</text>
+        <text x="440" y="100" text-anchor="middle" font-size="12" fill="#1f2a44">Speed</text>
+        <text x="620" y="100" text-anchor="middle" font-size="12" fill="#1f2a44">Cleanup</text>
+        <text x="780" y="100" text-anchor="middle" font-size="12" fill="#1f2a44">Polish</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 8. OUT OF SCOPE -->
+  <section>
+    <h2>8. Not part of this plan</h2>
+    <ul>
+      <li>Rewriting the whole app from zero</li>
+      <li>Changing the database design (unless a fix needs it)</li>
+      <li>Building a public attendee website</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  Generated from the project review of zoom-frontend, zoom-admin, and zoom-server.
+  No real passwords or keys are included in this document.
+</footer>
+
+</body>
+</html>

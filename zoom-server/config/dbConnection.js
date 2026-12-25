@@ -1,24 +1,14 @@
 const sql = require("mssql");
 
 const config = {
-    // user: 'dhananjay',
-    // password: 'test',
-    // server: 'DESKTOP-JOBSO4H\\SQLEXPRESS', 
-    // database: 'TestDB',
-    // port:1433,
-    // options: {
-    //     encrypt: true,
-    //     trustServerCertificate: true, // Add this line
-    //   }, 
-
-    user: 'dev',
-    password: 'Dev@2023',
-    server: '216.48.176.144', 
-    database: 'NetcastDbNew',
-    port:1433,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    server: process.env.DB_SERVER,
+    database: process.env.DB_NAME,
+    port: Number(process.env.DB_PORT) || 1433,
     options: {
-        encrypt: true,
-        trustServerCertificate: true, // Add this line
+        encrypt: process.env.DB_ENCRYPT !== 'false',
+        trustServerCertificate: process.env.DB_TRUST_SERVER_CERTIFICATE !== 'false',
       }, 
 };
 

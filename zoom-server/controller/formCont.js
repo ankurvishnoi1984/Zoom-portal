@@ -174,7 +174,6 @@ exports.getHostById = async (req,res)=>{
 
 exports.updateHostById = async (req,res)=>{
   const {fkmid,hostUserName,hostPassword} = req.body;
-  console.log(req.body)
   const request = new sql.Request();
 
   request.input("hostUserName", sql.VarChar, hostUserName)
