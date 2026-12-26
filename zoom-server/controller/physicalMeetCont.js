@@ -8,6 +8,12 @@ const { applyPagination, extractPagination } = require("../utils/pagination");
 
 exports.addMeeting = async (req,res)=>{
     const {title,sdate,edate,venue,cname,cmobile,deptId,clientId,userId,speakerCount} = req.body;
+    if (!clientId || !deptId) {
+        return res.status(400).json({
+            errorCode: "0",
+            message: "Please select client and department before creating a meeting",
+        });
+    }
     const request = new sql.Request();
 
     const formattedDateTime1 = DateTime.fromISO(sdate, { zone: 'utc' }).toFormat("yyyy-MM-dd'T'HH:mm:ss");

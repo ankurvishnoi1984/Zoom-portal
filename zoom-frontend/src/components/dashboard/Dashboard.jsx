@@ -384,87 +384,78 @@ const Dashboard = () => {
 
    // for role code 
 
-   //const [role, setRole]= useState('');
-   const  {handelSetClientId,handelSetDeptId} = useContext(LoginContext)
+   const { clientId, deptId, handelSetClientId, handelSetDeptId } = useContext(LoginContext)
    const [client, setClient] = useState([]);
-   const [clientValue, setClientValue]= useState('');
+   const [clientValue, setClientValue] = useState(clientId || '');
    const [clientAdmin, setClientAdmin] = useState([])
-   const [department,setDepartment]= useState([])
-   const [departmentValue, setDepartmentValue] = useState('')
+   const [department, setDepartment] = useState([])
+   const [departmentValue, setDepartmentValue] = useState(deptId || '')
 
    const getClient = async () => {
-   
     try {
-    
-      if(roleId ==="101"){
-
+      if (roleId === "101") {
         const res = await api.get(`/auth/getClient`);
-     
-      
-      if(res?.data?.errorCode === "1"){
-
-        setClient(res?.data?.data)
+        if (res?.data?.errorCode === "1") {
+          setClient(res?.data?.data || []);
+        } else {
+          alert("server error");
+        }
+      } else {
+        const res = await api.post(`/auth/getClientAdmin`, { userId });
+        if (res?.data?.errorCode === "1") {
+          const rows = res?.data?.data || [];
+          setClient(rows);
+          setClientAdmin(rows);
+          if (rows[0]?.client_code && !clientId) {
+            handelSetClientId(rows[0].client_code);
+            setClientValue(String(rows[0].client_code));
+          }
+        } else {
+          alert("server error");
+        }
       }
-      else{
-        alert("server error")
-      }
-    }
-    else{
-
-      const res = await api.post(`/auth/getClientAdmin`,{userId});
-   
-    
-    if(res?.data?.errorCode === "1"){
-      setClient(res?.data?.data)
-      handelSetClientId(res?.data?.data[0].client_code)
-      setClientAdmin(res?.data?.data)
-    }
-    else{
-      alert("server error")
-    }
-  }
     } catch (error) {
       console.log(error);
     }
-  };
+   };
 
-   useEffect(()=>{
-    getClient()
-   },[])
+   useEffect(() => {
+    getClient();
+   }, []);
 
    const getDepartment = async () => {
+    const targetClientId = roleId === "101" ? clientValue : (clientAdmin[0]?.client_code || clientId);
+    if (!targetClientId) {
+      setDepartment([]);
+      return;
+    }
+
     try {
-
-      let res;
-      if(roleId==="101"){
-         res = await api.post(`/auth/getDepartment`,{clientId:clientValue});
-
-      }
-      else{
-        res = await api.post(`/auth/getDepartment`,{clientId:client[0].client_code});
-
-      }
-      
-      if(res?.data?.errorCode === "1"){
-
-        setDepartment(res?.data?.data)
-      }
-      else{
-        alert("server error")
+      const res = await api.post(`/auth/getDepartment`, { clientId: targetClientId });
+      if (res?.data?.errorCode === "1") {
+        const depts = res?.data?.data || [];
+        setDepartment(depts);
+        const hasCurrent = depts.some((d) => String(d.DeptId) === String(departmentValue || deptId));
+        if (!hasCurrent) {
+          if (depts.length === 1 || (roleId !== "101" && depts.length > 0)) {
+            setDepartmentValue(String(depts[0].DeptId));
+            handelSetDeptId(depts[0].DeptId);
+          } else {
+            setDepartmentValue('');
+            handelSetDeptId(null);
+          }
+        }
+      } else {
+        alert("server error");
       }
     } catch (error) {
       console.log(error);
     }
-  };
-   
-  
-   useEffect(()=>{
-    getDepartment()
-   },[clientValue,clientAdmin])
+   };
 
-   if(department.length===1){
-    handelSetDeptId(department[0].DeptId)
-   }
+   useEffect(() => {
+    getDepartment();
+   }, [clientValue, clientAdmin]);
 
   return laoder ? <Loader/> : (
     <div className="pcoded-content">
@@ -600,6 +591,8 @@ const Dashboard = () => {
             onChange={(e) => {
               setClientValue(e.target.value);
               handelSetClientId(e.target.value);
+              setDepartmentValue('');
+              handelSetDeptId(null);
             }}
           >
             <option value="">Select client</option>

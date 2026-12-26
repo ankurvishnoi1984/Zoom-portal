@@ -14,7 +14,7 @@ const Login = () => {
 
   const navigate = useNavigate()
 
-  const {handelSetUserId} = useContext(LoginContext)
+  const { handelSetClientId, handelSetDeptId } = useContext(LoginContext)
 
   const handleLogin = async() => {
     // Handle login logic here
@@ -30,6 +30,8 @@ const Login = () => {
         
         console.log("inside handelLogin",res)
        
+        handelSetClientId(null)
+        handelSetDeptId(null)
         sessionStorage.setItem('token',res?.data?.responseData?.token)
         sessionStorage.setItem('IsAdminLoggedIn',true)
         sessionStorage.setItem('userId',res?.data?.responseData?.userId)

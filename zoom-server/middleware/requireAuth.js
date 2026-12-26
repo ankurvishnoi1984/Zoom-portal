@@ -28,24 +28,27 @@ const signToken = (payload) => jwt.sign(payload, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '8h',
 });
 
+// Controllers bind these with both sql.Int and sql.VarChar; tedious rejects numbers for VarChar but accepts numeric strings for Int.
+const asParam = (value) => (value == null ? value : String(value));
+
 // Identity and scope always come from the token, never from what the browser sends.
 const applyTokenScope = (req) => {
     if (!req.body || typeof req.body !== 'object') return;
     const user = req.user;
 
     if (user.type === 'user') {
-        req.body.userId = user.id;
-        req.body.roleId = user.role;
+        req.body.userId = asParam(user.id);
+        req.body.roleId = asParam(user.role);
         return;
     }
 
-    req.body.roleId = user.role;
+    req.body.roleId = asParam(user.role);
     if (user.role == roleData.sRole) return;
 
-    req.body.clientId = user.clientId;
-    req.body.clientCode = user.clientId;
+    req.body.clientId = asParam(user.clientId);
+    req.body.clientCode = asParam(user.clientId);
     if (user.role == roleData.dRole) {
-        req.body.departmentId = user.departmentId;
+        req.body.departmentId = asParam(user.departmentId);
     }
 };
 

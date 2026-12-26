@@ -1,10 +1,12 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import "./Head.css"
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { IoMdMenu } from "react-icons/io";
+import { LoginContext } from '../../context/LoginContext';
 const Head = () => {
     
     const navigate = useNavigate()
+    const { handelSetClientId, handelSetDeptId } = useContext(LoginContext)
     const [showItem, setShowItem] = useState(false)
     const [linknum, setLinkNum] = useState(1);
     const [isLogout, setIsLogout]= useState(false);
@@ -28,7 +30,8 @@ const Head = () => {
     }
 
     const handelLogOut = ()=>{
-       
+        handelSetClientId(null);
+        handelSetDeptId(null);
         sessionStorage.clear();
         navigate('/')
       } 

@@ -33,6 +33,13 @@ exports.addMeeting = async (req,res)=>{
      req.body.timezone = 'Asia/Calcutta';
     // console.log(req.body);
    
+       if (!clientId || !deptId) {
+         return res.status(400).json({
+           errorCode: "0",
+           message: "Please select client and department before creating a meeting",
+         });
+       }
+
        try {
          const zoomResponse = await axios.post(
            'https://api.zoom.us/v2/users/me/meetings',

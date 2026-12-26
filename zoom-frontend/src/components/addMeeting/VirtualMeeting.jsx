@@ -54,7 +54,10 @@ const VirtualMeeting = () => {
      const [posterid,setPosterId] = useState(0);
 
 
-     const {deptId,clientId} = useContext(LoginContext)
+     const { deptId, clientId, handelSetClientId, handelSetDeptId } = useContext(LoginContext)
+     const roleId = sessionStorage.getItem("roleId")
+     const [clients, setClients] = useState([])
+     const [departments, setDepartments] = useState([])
 
      // for mandatory filed
      const [mandatoryField, setMandatoryField] = useState(null);
@@ -119,6 +122,7 @@ const VirtualMeeting = () => {
       };
  
     async function getPoster(){
+        if (!clientId || !deptId) return;
         const spkCount = allSpeaker.length;
          try {
              const res = await axios.post(`${API_URL}/poster/getPoster`,{deptId,clientId,spkCount});
@@ -154,7 +158,55 @@ const VirtualMeeting = () => {
  
      useEffect(()=>{
          getPoster();
-     },[allSpeaker])
+     },[allSpeaker, clientId, deptId])
+
+     useEffect(() => {
+       const loadClients = async () => {
+         try {
+           if (roleId === "101") {
+             const res = await axios.get(`${API_URL}/auth/getClient`);
+             if (res?.data?.errorCode === "1") setClients(res.data.data || []);
+           } else {
+             const res = await axios.post(`${API_URL}/auth/getClientAdmin`, { userId });
+             const rows = res?.data?.data || [];
+             setClients(rows);
+             if (rows[0]?.client_code && !clientId) {
+               handelSetClientId(rows[0].client_code);
+             }
+           }
+         } catch (error) {
+           console.log(error);
+         }
+       };
+       loadClients();
+     }, []);
+
+     useEffect(() => {
+       if (!clientId) {
+         setDepartments([]);
+         return;
+       }
+       const loadDepartments = async () => {
+         try {
+           const res = await axios.post(`${API_URL}/auth/getDepartment`, { clientId });
+           if (res?.data?.errorCode === "1") {
+             const depts = res.data.data || [];
+             setDepartments(depts);
+             const hasCurrent = depts.some((d) => String(d.DeptId) === String(deptId));
+             if (!hasCurrent) {
+               if (depts.length === 1 || (roleId !== "101" && depts.length > 0)) {
+                 handelSetDeptId(depts[0].DeptId);
+               } else {
+                 handelSetDeptId(null);
+               }
+             }
+           }
+         } catch (error) {
+           console.log(error);
+         }
+       };
+       loadDepartments();
+     }, [clientId]);
  
    
      const handelSubmit = ()=>{
@@ -425,6 +477,10 @@ const VirtualMeeting = () => {
     }
 
     const handelDataSubmit = ()=>{
+        if(!clientId || !deptId){
+            toast.error("Please select Client and Department");
+            return;
+        }
         if(!title || !sdate || !duration || !cname || !cmobile){
             toast.error("Missing Required Field");
             return;
@@ -460,6 +516,9 @@ const VirtualMeeting = () => {
                 setCurrentIndex(2)
                 setLoader(false);
                 toast.success(`meeting created in account ${accountNum}`)
+            } else {
+                setLoader(false);
+                toast.error(res.data?.message || "Failed to create meeting");
             }
           }
           else{
@@ -471,6 +530,7 @@ const VirtualMeeting = () => {
           }
         } catch (error) {
             setLoader(false)
+            toast.error(error?.response?.data?.message || "Failed to create meeting");
           console.log(error);
         }
         
@@ -481,7 +541,7 @@ const VirtualMeeting = () => {
 
        
       async function getFormDataMandatory(){
- 
+        if (!clientId) return;
         try {
           const res  = await  axios.post(`${API_URL}/form/getFormFieldMandatory`,{clientId});
 
@@ -495,7 +555,7 @@ const VirtualMeeting = () => {
     }
 
     async function getFormDataOptional(){
- 
+        if (!clientId) return;
         try {
           const res  = await  axios.post(`${API_URL}/form/getFormFieldOptional`,{clientId});
 
@@ -511,7 +571,7 @@ const VirtualMeeting = () => {
     useEffect(()=>{
         getFormDataMandatory();
         getFormDataOptional()
-    },[])
+    },[clientId])
 
   // for host 
 
@@ -620,6 +680,49 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
                                                             <div className="tab-content card-block">
                                                                 {currentIndex===1 ? (
                                                              <div className="grid grid-cols-2 md:grid-cols-2 gap-6">
+
+  {roleId === "101" && (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        Client
+      </label>
+      <select
+        value={clientId || ""}
+        onChange={(e) => {
+          handelSetClientId(e.target.value);
+          handelSetDeptId(null);
+        }}
+        className="w-full h-11 rounded-lg !border !border-blue-200 px-3 bg-white
+                   focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+        <option value="">Select client</option>
+        {clients.map((c) => (
+          <option key={c.ClientCode} value={c.ClientCode}>
+            {c.FullName}
+          </option>
+        ))}
+      </select>
+    </div>
+  )}
+
+  <div className={roleId === "101" ? "" : "md:col-span-2"}>
+    <label className="block text-sm font-medium text-gray-700 mb-1">
+      Department
+    </label>
+    <select
+      value={deptId || ""}
+      onChange={(e) => handelSetDeptId(e.target.value)}
+      className="w-full h-11 rounded-lg !border !border-blue-200 px-3 bg-white
+                 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    >
+      <option value="">Select department</option>
+      {departments.map((d) => (
+        <option key={d.DeptId} value={d.DeptId}>
+          {d.DeptName}
+        </option>
+      ))}
+    </select>
+  </div>
 
   {/* Title */}
   <div className="md:col-span-2">
