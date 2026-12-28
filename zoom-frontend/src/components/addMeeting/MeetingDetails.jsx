@@ -945,7 +945,7 @@ const MeetingDetails = () => {
   return loader ? (
     <Loader />
   ) : (
-    <div className="pcoded-content">
+    <div className="pcoded-content nc-details">
       <div className="pcoded-inner-content">
         <div className="main-body">
           <div className="page-wrapper">

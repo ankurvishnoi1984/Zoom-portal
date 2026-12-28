@@ -1,9 +1,6 @@
-// Loader.jsx
-
-import "./Loader.css"
 const Loader = () => {
   return (
-    <div className="loader-overlay">
+    <div className="loader-overlay" role="status" aria-label="Loading">
       <div className="loader"></div>
     </div>
   );

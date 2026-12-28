@@ -23,7 +23,19 @@ function App() {
           <Route path='/group' element={<AdminProtectdRoute><GroupPage /></AdminProtectdRoute>} />
         </Routes>
       </Suspense>
-      <Toaster position="top-center" reverseOrder={false} />
+      <Toaster
+        position="top-center"
+        reverseOrder={false}
+        toastOptions={{
+          style: {
+            borderRadius: '14px',
+            padding: '12px 16px',
+            fontSize: '14px',
+            color: '#0f172a',
+            boxShadow: '0 18px 40px -16px rgba(15, 23, 42, 0.3)',
+          },
+        }}
+      />
     </>
   )
 }

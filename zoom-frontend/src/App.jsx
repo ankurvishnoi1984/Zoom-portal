@@ -69,7 +69,7 @@ function App() {
   return (
     <>
       <RouterProvider router={appRouter} />
-      <ToastContainer autoClose={3000} />
+      <ToastContainer autoClose={3000} newestOnTop />
     </>
   )
 }

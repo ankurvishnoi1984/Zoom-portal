@@ -1,4 +1,4 @@
-import React, { useContext, useReducer, useState } from 'react';
+import { useContext, useState } from 'react';
 
 // import '../../../assets/css/style.css'
 // import '../../../assets/css/bootstrap/css/bootstrap.min.css'
@@ -7,22 +7,28 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
 import { LoginContext } from '../../context/LoginContext';
+import { FiUser, FiLock, FiEye, FiEyeOff, FiVideo, FiMapPin, FiImage, FiArrowRight } from 'react-icons/fi';
 
 const Login = () => {
   const [username, setUserId] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const navigate = useNavigate()
 
   const { handelSetClientId, handelSetDeptId } = useContext(LoginContext)
 
-  const handleLogin = async() => {
+  const handleLogin = async(e) => {
+    e?.preventDefault();
+    if (submitting) return;
     // Handle login logic here
     if(!username || !password){
       toast.error("Please Provide Username or Password");
       return;
     }
        
+    setSubmitting(true);
     try {
        const res = await api.post(`/auth/login`,{username,password});
         
@@ -45,98 +51,88 @@ const Login = () => {
        }
     } catch (error) {
       console.error(error)
-      toast.error(error?.response?.data?.errorDetail)
+      toast.error(error?.response?.data?.errorDetail || 'Unable to sign in. Please try again.')
+    } finally {
+      setSubmitting(false);
     }
 
     //console.log('Logging in with:', userId, password);
   };
 
- return (
-  <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 via-blue-400 to-blue-300 px-4">
-    <div className="w-full max-w-md">
-      
-      {/* Logo */}
-      <div className="text-center mb-8">
-        <img
-          src="/images/Logo.png"
-          alt="Logo"
-          className="mx-auto w-56 drop-shadow-lg"
-        />
-      </div>
+  return (
+    <div className="nc-login">
+      <section className="nc-login-hero">
+        <span className="nc-orb nc-orb-1" />
+        <span className="nc-orb nc-orb-2" />
+        <span className="nc-orb nc-orb-3" />
+        <img src="/images/Logo.png" alt="Netcast Service" className="nc-login-logo nc-rise" />
+        <div>
+          <h1 className="nc-rise" style={{ '--d': '80ms' }}>Plan every meeting in one place.</h1>
+          <p className="nc-rise" style={{ '--d': '160ms' }}>
+            Schedule virtual and physical events, manage speakers, and share invitations with your audience.
+          </p>
+          <ul className="nc-login-features nc-rise" style={{ '--d': '240ms' }}>
+            <li><FiVideo /> Virtual meetings</li>
+            <li><FiMapPin /> Physical events</li>
+            <li><FiImage /> Custom posters</li>
+          </ul>
+        </div>
+        <div className="nc-login-foot">Netcast Meeting Portal</div>
+      </section>
 
-      {/* Card */}
-      <div className="backdrop-blur-lg bg-white/80 shadow-2xl rounded-2xl p-8 border border-white/30">
-        <h2 className="text-2xl font-semibold text-gray-800 text-center mb-6">
-          
-        </h2>
+      <section className="nc-login-panel">
+        <form className="nc-login-form nc-rise" style={{ '--d': '120ms' }} onSubmit={handleLogin} noValidate>
+          <img src="/images/Logo.png" alt="Netcast Service" className="nc-login-logo-mobile" />
+          <h2>Welcome back</h2>
+          <p>Sign in to continue to your meeting dashboard.</p>
 
-        {/* User ID */}
-       <div className="mb-3">
-  <label className="block text-sm font-medium text-gray-700 mb-2">
-    User ID
-  </label>
+          <div className="nc-field">
+            <label htmlFor="login-user">User ID</label>
+            <div className="nc-field-box">
+              <span className="nc-field-icon"><FiUser /></span>
+              <input
+                id="login-user"
+                type="email"
+                autoComplete="username"
+                placeholder="Enter your user ID"
+                value={username}
+                onChange={(e) => setUserId(e.target.value)}
+                className="nc-input"
+              />
+            </div>
+          </div>
 
-  <div className="relative group">
-    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 group-focus-within:text-blue-600 transition">
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5.121 17.804A8 8 0 1118.364 4.56a8 8 0 01-13.243 13.243z" />
-      </svg>
-    </span>
+          <div className="nc-field">
+            <label htmlFor="login-pass">Password</label>
+            <div className="nc-field-box">
+              <span className="nc-field-icon"><FiLock /></span>
+              <input
+                id="login-pass"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="nc-input"
+              />
+              <button
+                type="button"
+                className="nc-eye"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <FiEyeOff /> : <FiEye />}
+              </button>
+            </div>
+          </div>
 
-    <input
-      type="email"
-      placeholder="Enter your user ID"
-      value={username}
-      onChange={(e) => setUserId(e.target.value)}
-      className="w-full h-12 pl-11 pr-4 rounded-xl border border-gray-300 bg-white/70
-                 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100
-                 outline-none transition-all duration-200 placeholder:text-gray-400"
-    />
-  </div>
-</div>
-
-        {/* Password */}
-       <div className="mb-6">
-  <label className="block text-sm font-medium text-gray-700 mb-2">
-    Password
-  </label>
-
-  <div className="relative group">
-    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 group-focus-within:text-blue-600 transition">
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 11c0-1.657 1.343-3 3-3s3 1.343 3 3v2H6v-2c0-1.657 1.343-3 3-3s3 1.343 3 3z" />
-      </svg>
-    </span>
-
-    <input
-      type="password"
-      placeholder="Enter your password"
-      value={password}
-      onChange={(e) => setPassword(e.target.value)}
-      className="w-full h-12 pl-11 pr-4 rounded-xl border border-gray-300 bg-white/70
-                 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100
-                 outline-none transition-all duration-200 placeholder:text-gray-400"
-    />
-  </div>
-</div>
-
-        {/* Button */}
-      <button
-  type="button"
-  onClick={handleLogin}
-  className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700
-             hover:from-blue-700 hover:to-blue-800
-             text-white font-semibold shadow-lg hover:shadow-xl
-             active:scale-[0.98] transition-all duration-200"
->
-  Log In
-</button>
-      </div>
-
-    
+          <button type="submit" className="nc-btn nc-btn-primary" disabled={submitting}>
+            {submitting ? <><span className="nc-spinner" /> Signing in...</> : <>Log In <FiArrowRight /></>}
+          </button>
+        </form>
+      </section>
     </div>
-  </div>
-);
+  );
 };
 
 export default Login;

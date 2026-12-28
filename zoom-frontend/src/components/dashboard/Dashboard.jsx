@@ -1,12 +1,40 @@
-import React, { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../utils/api";
 import { toast } from "react-toastify";
-import Loader from "../../utils/Loader";
+import { FiCalendar, FiClock, FiCheckCircle, FiSearch, FiDownload, FiVideo, FiMapPin, FiPlus, FiEye, FiEdit2, FiTrash2, FiInbox, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import ConfirmationPopup from "../popup/Popup";
 import { LoginContext } from "../../context/LoginContext";
 
 const PAGE_SIZE = 20;
+
+const CountUp = ({ value }) => {
+  const [shown, setShown] = useState(0);
+  const fromRef = useRef(0);
+
+  useEffect(() => {
+    const from = fromRef.current;
+    const to = Number(value) || 0;
+    if (from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      fromRef.current = to;
+      setShown(to);
+      return;
+    }
+    let frame;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / 700);
+      const next = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+      fromRef.current = next;
+      setShown(next);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return shown.toLocaleString();
+};
 
 const Dashboard = () => {
   const [currentTab, setCurrentTab] = useState(1);
@@ -37,6 +65,8 @@ const Dashboard = () => {
 
 
   const [laoder,setLoader] = useState(false)
+  const [virtualBusy, setVirtualBusy] = useState(true)
+  const [physicalBusy, setPhysicalBusy] = useState(true)
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showConfirmation1, setShowConfirmation1] = useState(false);
 
@@ -141,7 +171,7 @@ const Dashboard = () => {
 
   const getAllPhysicalMeeting = async (page = physicalPage) => {
     try {
-      setLoader(true)
+      setPhysicalBusy(true)
       const res = await api.post(`/physicalMeeting/getMeetingWithStatus`, {
         mtype: meetingState1,
         searchName: searchName1,
@@ -160,14 +190,14 @@ const Dashboard = () => {
     } catch (error) {
       console.log(error);
     } finally {
-      setLoader(false)
+      setPhysicalBusy(false)
     }
   };
 
 
   const getAllVirtualMeeting = async (page = virtualPage) => {
     try {
-      setLoader(true)
+      setVirtualBusy(true)
       const res = await api.post(`/virtualMeet/getMeetingWithStatus`, {
         mtype: meetingState,
         searchName,
@@ -186,7 +216,7 @@ const Dashboard = () => {
     } catch (error) {
       console.log(error);
     } finally {
-      setLoader(false)
+      setVirtualBusy(false)
     }
   };
 
@@ -457,587 +487,322 @@ const Dashboard = () => {
     getDepartment();
    }, [clientValue, clientAdmin]);
 
-  return laoder ? <Loader/> : (
-    <div className="pcoded-content">
-      <div className="pcoded-inner-content">
-        <div className="main-body">
-          <div className="page-wrapper">
-            <div className="page-body">
-              <div className="row">
-               <div className="col-md-12 col-xl-4">
-  <div className="stat-card stat-blue">
-    <div className="stat-card-body">
-      <div>
-        <p className="stat-title">Total Meetings</p>
-        <h2 className="stat-value">
-          {(totalPhysicalMeet.totalMeeting || 0) +
-           (totalVirtualMeet.totalMeeting || 0)}
-        </h2>
-      </div>
+  const isVirtual = currentTab === 1;
+  const meetings = (isVirtual ? allvirtualMeeting : allphysicalMeeting) || [];
+  const pagination = isVirtual ? virtualPagination : physicalPagination;
+  const page = isVirtual ? virtualPage : physicalPage;
+  const setPage = isVirtual ? setVirtualPage : setPhysicalPage;
+  const status = isVirtual ? meetingState : meetingState1;
+  const search = isVirtual ? searchName : searchName1;
+  const listBusy = isVirtual ? virtualBusy : physicalBusy;
 
-      <div className="stat-icon">
-        <i className="ti-layout-grid2-alt"></i>
-      </div>
-    </div>
-  </div>
-</div>
-   <div className="col-md-12 col-xl-4">
-  <div className="stat-card stat-yellow">
-    <div className="stat-card-body">
-      <div>
-        <p className="stat-title">Upcoming Meetings</p>
-        <h2 className="stat-value">
-          {(upcomingPhysicalMeet.totalUpcomingMeeting || 0) +
-           (upcomingVirtualMeet.totalUpcomingMeeting || 0)}
-        </h2>
-      </div>
+  const stats = [
+    {
+      label: "Total Meetings",
+      tone: "",
+      icon: <FiCalendar />,
+      virtual: totalVirtualMeet.totalMeeting || 0,
+      physical: totalPhysicalMeet.totalMeeting || 0,
+    },
+    {
+      label: "Upcoming Meetings",
+      tone: "amber",
+      icon: <FiClock />,
+      virtual: upcomingVirtualMeet.totalUpcomingMeeting || 0,
+      physical: upcomingPhysicalMeet.totalUpcomingMeeting || 0,
+      status: "upcoming",
+    },
+    {
+      label: "Completed Meetings",
+      tone: "green",
+      icon: <FiCheckCircle />,
+      virtual: completeVirtualMeet.totalCompletedMeeting || 0,
+      physical: completePhysicalMeet.totalCompletedMeeting || 0,
+      status: "previous",
+    },
+  ];
 
-      <div className="stat-icon">
-        <i className="ti-layout-grid2-alt"></i>
-      </div>
-    </div>
-  </div>
-</div>
-<div className="col-md-12 col-xl-4">
-  <div className="stat-card stat-green">
-    <div className="stat-card-body">
-      <div>
-        <p className="stat-title">Completed Meetings</p>
-        <h2 className="stat-value">
-          {(completePhysicalMeet.totalCompletedMeeting || 0) +
-           (completeVirtualMeet.totalCompletedMeeting || 0)}
-        </h2>
-      </div>
+  const showSplit = (tab, nextStatus) => {
+    handelTabChange(tab);
+    if (!nextStatus) return;
+    const event = { target: { value: nextStatus } };
+    if (tab === 1) handelOptionChange(event);
+    else handelOptionChange1(event);
+  };
 
-      <div className="stat-icon">
-        <i className="ti-layout-grid2-alt"></i>
-      </div>
-    </div>
-  </div>
-</div>
-               
-                
-              </div>
-
-              <div className="row mt-2">
-              <div className="col-md-12 col-xl-4">
-  <div className="stat-card stat-blue">
-    <div className="stat-card-body">
-      <div>
-        <p className="stat-title">Total {currentTab=== 1 ?"Virtual" :"Physical"} Meetings</p>
-        <h2 className="stat-value">
-          {currentTab===1 ? (totalVirtualMeet.totalMeeting || 0) :
-           (totalPhysicalMeet.totalMeeting || 0)}
-        </h2>
-      </div>
-
-      <div className="stat-icon">
-        <i className="ti-layout-grid2-alt"></i>
-      </div>
-    </div>
-  </div>
-</div>
-            
-          <div className="col-md-12 col-xl-4">
-  <div className="stat-card stat-yellow">
-    <div className="stat-card-body">
-      <div>
-        <p className="stat-title">Upcoming {currentTab=== 1 ?"Virtual" :"Physical"} Meetings</p>
-        <h2 className="stat-value">
-          {currentTab===1 ? (upcomingVirtualMeet.totalUpcomingMeeting || 0) :
-           (upcomingPhysicalMeet.totalUpcomingMeeting || 0)}
-        </h2>
-      </div>
-
-      <div className="stat-icon">
-        <i className="ti-layout-grid2-alt"></i>
-      </div>
-    </div>
-  </div>
-</div>
-            <div className="col-md-12 col-xl-4">
-  <div className="stat-card stat-green">
-    <div className="stat-card-body">
-      <div>
-        <p className="stat-title">Completed {currentTab=== 1 ?"Virtual" :"Physical"} Meetings</p>
-        <h2 className="stat-value">
-          {currentTab===1 ? (completeVirtualMeet.totalCompletedMeeting  || 0) :
-           (completePhysicalMeet.totalCompletedMeeting || 0)}
-        </h2>
-      </div>
-
-      <div className="stat-icon">
-        <i className="ti-layout-grid2-alt"></i>
-      </div>
-    </div>
-  </div>
-</div>    
-                
-              </div>
-
-              {/* for role code */}
-<div className="filter-bar-pro mt-3">
-
-  {/* LEFT GROUP */}
-  <div className="filter-left">
-
-    {roleId === "101" ? (
-      <>
-        <div className="field-group">
-          <label>Client</label>
-          <select
-            className="input-pro"
-            value={clientValue}
-            onChange={(e) => {
-              setClientValue(e.target.value);
-              handelSetClientId(e.target.value);
-              setDepartmentValue('');
-              handelSetDeptId(null);
-            }}
-          >
-            <option value="">Select client</option>
-            {client?.map((e) => (
-              <option key={e.ClientCode} value={e.ClientCode}>
-                {e.FullName}
-              </option>
-            ))}
-          </select>
+  return (
+    <div>
+      <div className="nc-hero nc-rise">
+        <div>
+          <h1>Meetings overview</h1>
+          <p>Track, schedule and manage your virtual and physical meetings.</p>
         </div>
+      </div>
 
-        <div className="field-group">
-          <label>Department</label>
+      <div className="nc-stats">
+        {stats.map((s, i) => {
+          const total = s.virtual + s.physical;
+          const share = total ? (s.virtual / total) * 100 : 0;
+          return (
+            <div key={s.label} className={`nc-card nc-stat nc-rise ${s.tone}`} style={{ "--d": `${60 + i * 80}ms` }}>
+              <div className="nc-stat-top">
+                <span className="nc-stat-label">{s.label}</span>
+                <span className="nc-stat-icon">{s.icon}</span>
+              </div>
+              <div className="nc-stat-value"><CountUp value={total} /></div>
+              <div className="nc-stat-bar" title={`${Math.round(share)}% virtual`}>
+                <span style={{ width: `${share}%` }} />
+              </div>
+              <div className="nc-stat-split">
+                <button
+                  type="button"
+                  className={isVirtual && (!s.status || status === s.status) ? "on" : ""}
+                  onClick={() => showSplit(1, s.status)}
+                  title="Show virtual meetings"
+                >
+                  <span className="nc-dot" /> Virtual <b>{s.virtual}</b>
+                </button>
+                <button
+                  type="button"
+                  className={!isVirtual && (!s.status || status === s.status) ? "on" : ""}
+                  onClick={() => showSplit(2, s.status)}
+                  title="Show physical meetings"
+                >
+                  <span className="nc-dot alt" /> Physical <b>{s.physical}</b>
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="nc-card nc-filters nc-rise" style={{ "--d": "280ms" }}>
+        {roleId === "101" && (
+          <div className="nc-filter">
+            <label htmlFor="f-client">Client</label>
+            <select
+              id="f-client"
+              className="nc-input"
+              value={clientValue}
+              onChange={(e) => {
+                setClientValue(e.target.value);
+                handelSetClientId(e.target.value);
+                setDepartmentValue('');
+                handelSetDeptId(null);
+              }}
+            >
+              <option value="">Select client</option>
+              {client?.map((e) => (
+                <option key={e.ClientCode} value={e.ClientCode}>{e.FullName}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div className="nc-filter">
+          <label htmlFor="f-dept">Department</label>
           <select
-            className="input-pro"
+            id="f-dept"
+            className="nc-input"
             value={departmentValue}
             onChange={(e) => {
               setDepartmentValue(e.target.value);
               handelSetDeptId(e.target.value);
             }}
           >
-            <option value="">Select department</option>
+            {roleId === "101" && <option value="">Select department</option>}
             {department?.map((e) => (
-              <option key={e.DeptId} value={e.DeptId}>
-                {e.DeptName}
-              </option>
+              <option key={e.DeptId} value={e.DeptId}>{e.DeptName}</option>
             ))}
           </select>
         </div>
-      </>
-    ) : (
-      <div className="field-group">
-        <label>Department</label>
-        <select
-          className="input-pro"
-          value={departmentValue}
-          onChange={(e) => {
-            setDepartmentValue(e.target.value);
-            handelSetDeptId(e.target.value);
-          }}
-        >
-          {department?.map((e) => (
-            <option key={e.DeptId} value={e.DeptId}>
-              {e.DeptName}
-            </option>
-          ))}
-        </select>
-      </div>
-    )}
 
-    <div className="field-group">
-      <label>From Date</label>
-      <input
-        type="date"
-        className="input-pro"
-        value={sdate}
-        onChange={(e) => setSDate(e.target.value)}
-      />
-    </div>
-
-    <div className="field-group">
-      <label>To Date</label>
-      <input
-        type="date"
-        className="input-pro"
-        value={edate}
-        onChange={(e) => setEDate(e.target.value)}
-      />
-    </div>
-  </div>
-
-  {/* RIGHT GROUP */}
-  <div className="filter-right">
-    <button className="btn-primary-pro" onClick={handelSearchByDate}>
-      Search
-    </button>
-
-    <button className="btn-outline-pro" onClick={handelPhysicalMeetDownload}>
-      ⬇ Physical Report
-    </button>
-
-    <button className="btn-outline-pro" onClick={handelVirtulMeetDownload}>
-      ⬇ Virtual Report
-    </button>
-  </div>
-</div>
-
-           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mt-3">
-                <div className="m-3">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
-  Meeting Details
-</h2>
-                </div>
-                <div className="col-lg-12 col-xl-12">
-                  <div className="sub-title"></div>
-
-              <div className="flex gap-2 mb-3">
-  <button
-    onClick={() => handelTabChange(1)}
-    className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-      currentTab === 1
-        ? "bg-blue-600 text-white shadow"
-        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-    }`}
-  >
-    Virtual Meeting
-  </button>
-
-  <button
-    onClick={() => handelTabChange(2)}
-    className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-      currentTab === 2
-        ? "bg-blue-600 text-white shadow"
-        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-    }`}
-  >
-    Physical Meeting
-  </button>
-</div>
-                <div className="tab-content">
-  {currentTab === 1 ? (
-    <div>
-
-      {/* 🔹 Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-3 flex-wrap">
-
-          <input
-            type="search"
-            placeholder="Search meetings..."
-            value={searchName}
-            onChange={(e) => setSearchName(e.target.value)}
-            className="h-10 w-64 rounded-full border border-blue-200 bg-white px-4 text-sm
-                       focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-
-          <select
-            value={meetingState}
-            onChange={handelOptionChange}
-            className="input-pro"
-          >
-            <option value="upcoming">Upcoming</option>
-            <option value="previous">Completed</option>
-          </select>
+        <div className="nc-filter">
+          <label htmlFor="f-from">From Date</label>
+          <input id="f-from" type="date" className="nc-input" value={sdate} onChange={(e) => setSDate(e.target.value)} />
         </div>
 
-        <Link
-          to="/virtualMeeting"
-          className="h-10 px-4 inline-flex items-center justify-center
-                     rounded-lg bg !bg-blue-600 text-white text-sm font-semibold
-                     shadow-sm hover:bg-blue-700 transition"
-        >
-          + Add Meeting
-        </Link>
+        <div className="nc-filter">
+          <label htmlFor="f-to">To Date</label>
+          <input id="f-to" type="date" className="nc-input" value={edate} onChange={(e) => setEDate(e.target.value)} />
+        </div>
+
+        <div className="nc-filter-actions">
+          <button type="button" className="nc-btn nc-btn-primary" onClick={handelSearchByDate} disabled={laoder}>
+            <FiSearch /> Search
+          </button>
+          <button type="button" className="nc-btn nc-btn-ghost nc-btn-pink" onClick={handelPhysicalMeetDownload} disabled={laoder}>
+            <FiDownload /> Physical Report
+          </button>
+          <button type="button" className="nc-btn nc-btn-ghost nc-btn-teal" onClick={handelVirtulMeetDownload} disabled={laoder}>
+            <FiDownload /> Virtual Report
+          </button>
+        </div>
       </div>
 
-      {/* 🔹 Table Card */}
-      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
-        <div className="overflow-x-auto">
-          <table className="min-w-full">
-
-            {/* ✅ Header */}
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-white">
-                  Meeting Details
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-white">
-                  Expire Date
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-semibold text-white">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-
-            {/* ✅ Body */}
-            <tbody className="divide-y divide-gray-100">
-              {allvirtualMeeting?.map((e) => (
-                <tr
-                  key={e.WcCode}
-                  className="hover:bg-gray-50 transition"
-                >
-                  {/* Meeting */}
-                  <td className="px-6 py-4">
-                    <div className="font-semibold text-gray-800 text-sm">
-                      {e.Title}
-                    </div>
-                    <div className="text-xs text-gray-500 mt-1">
-                      Created: {e.EventStartDateTime}
-                    </div>
-                  </td>
-
-                  {/* Expire */}
-                  <td className="px-6 py-4 text-sm text-gray-700">
-                    {e.EventEndDateTime}
-                  </td>
-
-                  {/* Actions */}
-                  <td className="px-6 py-4">
-                    <div className="flex justify-end gap-2">
-
-                      {/* View */}
-                      <Link to={`/meetingDetails1/${e.WcCode}`}>
-                        <button className="h-9 w-9 rounded-full bg-blue-600 text-white
-                                           flex items-center justify-center shadow-sm
-                                           hover:bg-blue-700 transition">
-                          <i className="icofont icofont-eye text-sm"></i>
-                        </button>
-                      </Link>
-
-                      {/* Edit */}
-                      <Link to={`/editVirtualMeeting/${e.WcCode}`}>
-                        <button className="h-9 w-9 rounded-full bg-sky-500 text-white
-                                           flex items-center justify-center shadow-sm
-                                           hover:bg-sky-600 transition">
-                          <i className="icofont icofont-edit text-sm"></i>
-                        </button>
-                      </Link>
-
-                      {/* Delete */}
-                      <button
-                        onClick={() =>
-                          handelVirtualMeetDelete(
-                            e.MeetingId,
-                            e.WcCode,
-                            e.AccountId
-                          )
-                        }
-                        className="h-9 w-9 rounded-full bg-red-600 text-white
-                                   flex items-center justify-center shadow-sm
-                                   hover:bg-red-700 transition"
-                      >
-                        <i className="icofont icofont-trash text-sm"></i>
-                      </button>
-
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-
-          </table>
-        </div>
-        {virtualPagination.totalPages > 1 && (
-          <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-gray-50 text-sm">
-            <span className="text-gray-600">
-              Page {virtualPagination.page} of {virtualPagination.totalPages} ({virtualPagination.totalCount} meetings)
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={virtualPage <= 1}
-                onClick={() => setVirtualPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1 rounded border border-gray-300 bg-white disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={virtualPage >= virtualPagination.totalPages}
-                onClick={() => setVirtualPage((p) => p + 1)}
-                className="px-3 py-1 rounded border border-gray-300 bg-white disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
+      <div className="nc-card nc-panel nc-rise" style={{ "--d": "360ms" }}>
+        <div className="nc-panel-head">
+          <h2>Meeting Details</h2>
+          <div className="nc-segment" role="tablist" style={{ "--seg": isVirtual ? "0%" : "100%" }}>
+            <button type="button" role="tab" aria-selected={isVirtual} className={isVirtual ? "on" : ""} onClick={() => handelTabChange(1)}>
+              <FiVideo /> Virtual Meeting
+            </button>
+            <button type="button" role="tab" aria-selected={!isVirtual} className={!isVirtual ? "on" : ""} onClick={() => handelTabChange(2)}>
+              <FiMapPin /> Physical Meeting
+            </button>
           </div>
-        )}
-      </div>
-    </div>
-  ) : (
-   <div>
-
-  {/* 🔹 Toolbar */}
-  <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-    <div className="flex items-center gap-3 flex-wrap">
-
-      <input
-        type="search"
-        placeholder="Search meetings..."
-        value={searchName1}
-        onChange={(e) => setSearchName1(e.target.value)}
-        className="h-10 w-64 rounded-full border border-blue-200 bg-white px-4 text-sm
-                   focus:outline-none focus:ring-2 focus:ring-blue-500"
-      />
-
-      <select
-        value={meetingState1}
-        onChange={handelOptionChange1}
-        className="input-pro"
-      >
-        <option value="upcoming">Upcoming</option>
-        <option value="previous">Completed</option>
-      </select>
-    </div>
-
-    <Link
-      to="/physicalMeeting"
-      className="h-10 px-4 inline-flex items-center justify-center
-                 rounded-lg !bg-blue-600 text-white text-sm font-semibold
-                 shadow-sm hover:bg-blue-700 transition"
-    >
-      + Add Meeting
-    </Link>
-  </div>
-
-  {/* 🔹 Table Card */}
-  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
-    <div className="overflow-x-auto">
-      <table className="min-w-full">
-
-        {/* Header */}
-        <thead className="bg-gray-50">
-          <tr>
-            <th className="px-6 py-3 text-left text-xs font-semibold text-white">
-              Meeting Details
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-semibold text-white">
-              Expire Date
-            </th>
-            <th className="px-6 py-3 text-right text-xs font-semibold text-white">
-              Actions
-            </th>
-          </tr>
-        </thead>
-
-        {/* Body */}
-        <tbody className="divide-y divide-gray-100">
-          {allphysicalMeeting?.map((e) => (
-            <tr
-              key={e.WcCode}
-              className="hover:bg-gray-50 transition"
-            >
-              {/* Meeting */}
-              <td className="px-6 py-4">
-                <div className="font-semibold text-gray-800 text-sm">
-                  {e.Title}
-                </div>
-                <div className="text-xs text-gray-500 mt-1">
-                  Created: {e.EventStartDateTime}
-                </div>
-              </td>
-
-              {/* Expire */}
-              <td className="px-6 py-4 text-sm text-gray-700">
-                {e.EventEndDateTime}
-              </td>
-
-              {/* Actions */}
-              <td className="px-6 py-4">
-                <div className="flex justify-end gap-2">
-
-                  {/* View */}
-                  <Link to={`/meetingDetails/${e.WcCode}`}>
-                    <button className="h-9 w-9 rounded-full bg-blue-600 text-white
-                                       flex items-center justify-center shadow-sm
-                                       hover:bg-blue-700 transition">
-                      <i className="icofont icofont-eye text-sm"></i>
-                    </button>
-                  </Link>
-
-                  {/* Edit */}
-                  <Link to={`/editPhysicalMeeting/${e.WcCode}`}>
-                    <button className="h-9 w-9 rounded-full bg-sky-500 text-white
-                                       flex items-center justify-center shadow-sm
-                                       hover:bg-sky-600 transition">
-                      <i className="icofont icofont-edit text-sm"></i>
-                    </button>
-                  </Link>
-
-                  {/* Delete */}
-                  <button
-                    onClick={() => phandelMeetingDelete(e.WcCode)}
-                    className="h-9 w-9 rounded-full bg-red-600 text-white
-                               flex items-center justify-center shadow-sm
-                               hover:bg-red-700 transition"
-                  >
-                    <i className="icofont icofont-trash text-sm"></i>
-                  </button>
-
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-
-      </table>
-    </div>
-    {physicalPagination.totalPages > 1 && (
-      <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-gray-50 text-sm">
-        <span className="text-gray-600">
-          Page {physicalPagination.page} of {physicalPagination.totalPages} ({physicalPagination.totalCount} meetings)
-        </span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={physicalPage <= 1}
-            onClick={() => setPhysicalPage((p) => Math.max(1, p - 1))}
-            className="px-3 py-1 rounded border border-gray-300 bg-white disabled:opacity-50"
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            disabled={physicalPage >= physicalPagination.totalPages}
-            onClick={() => setPhysicalPage((p) => p + 1)}
-            className="px-3 py-1 rounded border border-gray-300 bg-white disabled:opacity-50"
-          >
-            Next
-          </button>
         </div>
-      </div>
-    )}
-  </div>
-</div>
-  )}
-</div>
-                 
+
+        <div key={currentTab} className="nc-rise">
+          <div className="nc-toolbar">
+            <div className="nc-search">
+              <FiSearch />
+              <input
+                type="search"
+                className="nc-input"
+                placeholder="Search meetings..."
+                aria-label="Search meetings"
+                value={search}
+                onChange={(e) => (isVirtual ? setSearchName : setSearchName1)(e.target.value)}
+              />
+            </div>
+
+            <div className="nc-segment" style={{ "--seg": status === "upcoming" ? "0%" : "100%" }}>
+              {[["upcoming", "Upcoming"], ["previous", "Completed"]].map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={status === value}
+                  className={status === value ? "on" : ""}
+                  onClick={() => (isVirtual ? handelOptionChange : handelOptionChange1)({ target: { value } })}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <Link to={isVirtual ? "/virtualMeeting" : "/physicalMeeting"} className="nc-btn nc-btn-primary">
+              <FiPlus /> Add Meeting
+            </Link>
+          </div>
+
+          <div className={`nc-table-wrap${listBusy && meetings.length ? " busy" : ""}`} aria-busy={listBusy}>
+            <div className={`nc-progress${listBusy ? " on" : ""}`} />
+            <div className="nc-table-scroll">
+              <table className="nc-table">
+                <thead>
+                  <tr>
+                    <th>Meeting Details</th>
+                    <th>Expire Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {meetings.map((e, i) => (
+                    <tr key={e.WcCode} style={{ "--d": `${Math.min(i, 10) * 35}ms` }}>
+                      <td>
+                        <div className="nc-meet">
+                          <span className={`nc-meet-icon${isVirtual ? "" : " physical"}`}>
+                            {isVirtual ? <FiVideo /> : <FiMapPin />}
+                          </span>
+                          <div>
+                            <div className="nc-meet-title">{e.Title}</div>
+                            <div className="nc-meet-meta">Created: {e.EventStartDateTime}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`nc-pill ${status}`}><FiClock /> {e.EventEndDateTime}</span>
+                      </td>
+                      <td>
+                        <div className="nc-actions">
+                          <Link
+                            className="nc-act"
+                            to={`${isVirtual ? "/meetingDetails1" : "/meetingDetails"}/${e.WcCode}`}
+                            title="View"
+                            aria-label={`View ${e.Title}`}
+                          >
+                            <FiEye />
+                          </Link>
+                          <Link
+                            className="nc-act edit"
+                            to={`${isVirtual ? "/editVirtualMeeting" : "/editPhysicalMeeting"}/${e.WcCode}`}
+                            title="Edit"
+                            aria-label={`Edit ${e.Title}`}
+                          >
+                            <FiEdit2 />
+                          </Link>
+                          <button
+                            type="button"
+                            className="nc-act del"
+                            title="Delete"
+                            aria-label={`Delete ${e.Title}`}
+                            onClick={() => isVirtual
+                              ? handelVirtualMeetDelete(e.MeetingId, e.WcCode, e.AccountId)
+                              : phandelMeetingDelete(e.WcCode)}
+                          >
+                            <FiTrash2 />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {!meetings.length && (listBusy ? (
+              <div>{[0, 1, 2].map((n) => <div key={n} className="nc-skel" />)}</div>
+            ) : (
+              <div className="nc-empty">
+                <span className="nc-empty-icon"><FiInbox /></span>
+                <h3>No meetings found</h3>
+                <p>{search ? "Try a different search term." : "Meetings in this view will appear here."}</p>
+              </div>
+            ))}
+
+            {pagination.totalPages > 1 && (
+              <div className="nc-pager">
+                <span>Page {pagination.page} of {pagination.totalPages} ({pagination.totalCount} meetings)</span>
+                <div>
+                  <button
+                    type="button"
+                    className="nc-btn nc-btn-ghost"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    <FiChevronLeft /> Previous
+                  </button>
+                  <button
+                    type="button"
+                    className="nc-btn nc-btn-ghost"
+                    disabled={page >= pagination.totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Next <FiChevronRight />
+                  </button>
                 </div>
               </div>
-            </div>
-
-            <div id="styleSelector"></div>
+            )}
           </div>
         </div>
       </div>
 
       {showConfirmation && (
-              <ConfirmationPopup
-                message="Are you sure you want to Delete Meeting?"
-                onConfirm={() => handleConfirm()}
-                onCancel={handleCancel}
-              />
-            )}
+        <ConfirmationPopup
+          message="Are you sure you want to Delete Meeting?"
+          onConfirm={() => handleConfirm()}
+          onCancel={handleCancel}
+        />
+      )}
 
-{showConfirmation1 && (
-              <ConfirmationPopup
-                message="Are you sure you want to Delete Meeting?"
-                onConfirm={() => handleConfirm1()}
-                onCancel={handleCancel1}
-              />
-            )}
+      {showConfirmation1 && (
+        <ConfirmationPopup
+          message="Are you sure you want to Delete Meeting?"
+          onConfirm={() => handleConfirm1()}
+          onCancel={handleCancel1}
+        />
+      )}
     </div>
   );
 };

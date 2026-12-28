@@ -303,8 +303,9 @@ function SummaryReport() {
   ]
   console.log(virtualMeetingList,physicalMeetingList)
 
-  return loader ? <Loader/> : (
+  return (
     <div className="container-fluid">
+      {loader && <Loader />}
    
       <div className="d-sm-flex align-items-center justify-content-end mb-4">
         <form className="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">

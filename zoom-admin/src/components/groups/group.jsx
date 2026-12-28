@@ -254,8 +254,9 @@ const getAllClient = async()=>{
     setOpenClientId(openClientId === clientId ? null : clientId);
 
   }
-  return loader ? <Loader/>:(
+  return (
     <div className="container-fluid">
+      {loader && <Loader />}
       {/* Page Heading */}
       <div className="d-sm-flex align-items-center justify-content-between mb-4">
         <form className="d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
@@ -547,7 +548,7 @@ const getAllClient = async()=>{
                 className="modal-header show-box"
                 
               >
-                <h5 className="modal-title">Manege Client</h5>
+                <h5 className="modal-title">Manage Client</h5>
                 <button
                   onClick={handelCloseGroupModel}
                   type="button"

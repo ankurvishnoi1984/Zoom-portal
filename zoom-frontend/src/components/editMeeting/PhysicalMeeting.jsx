@@ -3,6 +3,7 @@ import React, { useContext, useEffect, useState } from 'react'
 import { API_URL } from '../../utils/constant';
 
 import './PhysicalMeeting.css'
+import MeetingSteps from '../addMeeting/MeetingSteps'
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Loader from '../../utils/Loader';
@@ -16,12 +17,12 @@ import { LoginContext } from '../../context/LoginContext';
       <input
         {...props}
         className="w-full h-11 px-4 rounded-xl
-                 !border !border-blue-300 !bg-white
+                 border border-blue-300 bg-white
                  placeholder-gray-400
-                 focus:!outline-none
-                 focus:!ring-2 focus:!ring-blue-500/40
-                 focus:!border-blue-500
-                 hover:!border-blue-400
+                 focus:outline-none
+                 focus:ring-2 focus:ring-blue-500/40
+                 focus:border-blue-500
+                 hover:border-blue-400
                  transition-all duration-200"
       />
     </div>
@@ -393,7 +394,7 @@ const EditPhysicalMeeting = () => {
             <div className="page-wrapper">
 
               <div className="page-body">
-                <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm !border !border-gray-200">
+                <div className="nc-form-card">
                   <div className="px-8 py-6 border-b border-gray-100">
                     <h2 className="text-xl font-semibold text-gray-800">
                       Update Physical Meeting
@@ -410,25 +411,15 @@ const EditPhysicalMeeting = () => {
 
 
 
-                        <div className="flex flex-wrap gap-2 mb-8">
-                          {[
+                        <MeetingSteps
+  steps={[
                             { id: 1, label: "Meeting Details" },
                             { id: 2, label: "Speaker Details" },
                             { id: 3, label: "Select Template" },
-                          ].map((tab) => (
-                            <button
-                              key={tab.id}
-                              onClick={() => handelIndexChange(tab.id)}
-                              className={`px-4 py-2 rounded-lg text-sm font-medium transition
-        ${currentIndex === tab.id
-                                  ? "bg-blue-600 text-white shadow"
-                                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                                }`}
-                            >
-                              {tab.label}
-                            </button>
-                          ))}
-                        </div>
+                          ]}
+  current={currentIndex}
+  onChange={handelIndexChange}
+/>
 
                         <div className="tab-content card-block">
 
@@ -445,7 +436,7 @@ const EditPhysicalMeeting = () => {
                                     type="text"
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
-                                    className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+                                    className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     placeholder="Enter meeting title"
                                   />
@@ -460,7 +451,7 @@ const EditPhysicalMeeting = () => {
                                     type="datetime-local"
                                     value={sdate}
                                     onChange={(e) => setSDate(e.target.value)}
-                                    className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+                                    className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                                   />
                                 </div>
@@ -474,7 +465,7 @@ const EditPhysicalMeeting = () => {
                                     type="datetime-local"
                                     value={edate}
                                     onChange={(e) => setEDate(e.target.value)}
-                                    className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+                                    className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                                   />
                                 </div>
@@ -488,7 +479,7 @@ const EditPhysicalMeeting = () => {
                                     type="text"
                                     value={venue}
                                     onChange={(e) => setVenue(e.target.value)}
-                                    className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+                                    className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                                   />
                                 </div>
@@ -502,7 +493,7 @@ const EditPhysicalMeeting = () => {
                                     type="text"
                                     value={cname}
                                     onChange={(e) => setCname(e.target.value)}
-                                    className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+                                    className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                                   />
                                 </div>
@@ -516,7 +507,7 @@ const EditPhysicalMeeting = () => {
                                     type="number"
                                     value={cmobile}
                                     onChange={(e) => setCmobile(e.target.value)}
-                                    className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+                                    className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                                   />
                                 </div>
@@ -565,7 +556,7 @@ const EditPhysicalMeeting = () => {
                                     <div
                                       key={e.Id}
                                       className="flex items-center justify-between
-                                                                                                                                                         bg-white !border !border-gray-200
+                                                                                                                                                         bg-white border border-gray-200
                                                                                                                                                          rounded-xl p-4 shadow-sm hover:shadow-md transition"
                                     >
                                       {/* Left: Image + Info */}
@@ -622,7 +613,7 @@ const EditPhysicalMeeting = () => {
                               <div className="flex justify-between mt-8">
                                 <button
                                   onClick={() => handelIndexChange(2)}
-                                  className="px-5 py-2 rounded-lg !border !border-gray-300
+                                  className="px-5 py-2 rounded-lg border border-gray-300
                                                                                                                                                      text-gray-600 hover:bg-gray-100 transition"
                                 >
                                   ← Previous
@@ -648,7 +639,7 @@ const EditPhysicalMeeting = () => {
                                   {posteList && posteList.length > 0 && posteList.map((e) => (
 
                                     <div key={e.poster_id} className="col-sm-6 col-xl-4">
-                                      <div className="card">
+                                      <div className={posterid === e.poster_id ? "card is-selected" : "card"}>
                                         <div className="containerc">
                                           <img
                                             crossOrigin="anonymous"
@@ -674,7 +665,7 @@ const EditPhysicalMeeting = () => {
                                         </div>
                                         <button type="button"
                                           onClick={() => handelPosterSelect(e.poster_name, e.poster_id)}
-                                          className="btn btn-primary mx-auto mt-3 mb-3">Select</button>
+                                          className="btn btn-primary mx-auto mt-3 mb-3">{posterid === e.poster_id ? "Selected" : "Select"}</button>
                                       </div>
                                     </div>
                                   ))}
@@ -736,7 +727,7 @@ const EditPhysicalMeeting = () => {
 
       {isPopUpOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+          className="nc-modal fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
           onClick={() => setIsPopUpOpen(false)}
         >
           <div
@@ -840,7 +831,7 @@ const EditPhysicalMeeting = () => {
 
       {isEditPopUpOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          className="nc-modal fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
           onClick={handelCloseEditPopup}
         >
           <div
@@ -945,7 +936,7 @@ const EditPhysicalMeeting = () => {
                     onChange={(e) => field.setter(e.target.value)}
                     placeholder={field.placeholder}
                     className="w-full h-11 px-4 rounded-xl
-                                      !border !border-blue-300 bg-white
+                                      border border-blue-300 bg-white
                                       placeholder-gray-400
                                       focus:outline-none
                                       focus:ring-2 focus:ring-blue-500/40
@@ -974,7 +965,7 @@ const EditPhysicalMeeting = () => {
 
       {isPreviewOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center
+          className="nc-modal fixed inset-0 z-50 flex items-center justify-center
                             bg-black/50 backdrop-blur-sm p-4"
           onClick={handelClosePreviewPopup}
         >

@@ -1,21 +1,37 @@
+import { useEffect } from "react";
 
-import "./Popup.css"
 const ConfirmationPopup = ({ message, onConfirm, onCancel }) => {
-  
+  const isDelete = /want to delete/i.test(message || "");
 
-    return (
-      <div className="popup-container">
-        <div className="popup">
-          <p>{message}</p>
-          <div className="popup-buttons">
-            <button onClick={onCancel}>Cancel</button>
-            <button data-dismiss="modal"
-                         aria-label="Close"
-                         onClick={onConfirm}>OK</button>
-          </div>
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onCancel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  return (
+    <div className="popup-container" onClick={onCancel}>
+      <div className="popup" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className={`popup-icon${isDelete ? "" : " info"}`}>
+          <i className={isDelete ? "fas fa-exclamation-triangle" : "fas fa-question"} />
+        </div>
+        <h3>{isDelete ? "Confirm deletion" : "Please confirm"}</h3>
+        <p>{message}</p>
+        <div className="popup-buttons">
+          <button type="button" className="nc-btn nc-btn-ghost" onClick={onCancel} autoFocus>Cancel</button>
+          <button
+            type="button"
+            className={`nc-btn ${isDelete ? "nc-btn-danger" : "nc-btn-primary"}`}
+            onClick={onConfirm}
+          >
+            {isDelete ? "Delete" : "OK"}
+          </button>
         </div>
       </div>
-    );
-  };
-  
-  export default ConfirmationPopup;
+    </div>
+  );
+};
+
+export default ConfirmationPopup;

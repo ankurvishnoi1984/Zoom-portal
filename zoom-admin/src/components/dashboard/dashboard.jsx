@@ -1,9 +1,37 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import "../../../style/css/sb-admin-2.min.css";
 import api from "../constant/api";
 import "./dashboard.css";
 import Loader from "../utils/Loader";
 import toast from "react-hot-toast";
+
+const CountUp = ({ value }) => {
+  const [shown, setShown] = useState(0);
+  const fromRef = useRef(0);
+
+  useEffect(() => {
+    const from = fromRef.current;
+    const to = Number(value) || 0;
+    if (from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      fromRef.current = to;
+      setShown(to);
+      return;
+    }
+    let frame;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / 700);
+      const next = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+      fromRef.current = next;
+      setShown(next);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return shown.toLocaleString();
+};
 
 function Dashboard() {
 
@@ -754,119 +782,27 @@ function Dashboard() {
     ...(physicalRecordData?.map((item) => ({ ...item, EventType: "EVTPHYSICAL" })) || []),
   ];
 
-  return loader ? <Loader/> : (
+  const num = (v) => Number(v) || 0;
+  const kpis = [
+    { label: "Total Meetings", icon: "fa-layer-group", tone: "", value: num(virtualMeetingCount.totalMeeting) + num(physicalMeetingCount.totalMeeting) },
+    { label: "Total Virtual Meetings", icon: "fa-laptop", tone: "indigo", value: num(virtualMeetingCount.totalMeeting) },
+    { label: "Total Physical Meetings", icon: "fa-users", tone: "violet", value: num(physicalMeetingCount.totalMeeting) },
+    { label: "Total Upcoming Meetings", icon: "fa-clock", tone: "amber", value: num(virtualMeetingCount.totalUpcomingMeeting) + num(physicalMeetingCount.totalUpcomingMeeting) },
+    { label: "Total Completed Meetings", icon: "fa-check-circle", tone: "green", value: num(virtualMeetingCount.totalCompletedMeeting) + num(physicalMeetingCount.totalCompletedMeeting) },
+  ];
+
+  return (
     <div className="container-fluid">
-     
-      <div className="row">
-        <div className="col-xl-2 col-md-4 mb-4 mx-auto">
-          <div className="card border-left-primary shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                    Total Meetings
-                  </div>
-                  <div className="h5 mb-0 font-weight-bold text-gray-800">
-                    {virtualMeetingCount.totalMeeting + physicalMeetingCount.totalMeeting}
-                  </div>
-                </div>
-                <div className="col-auto">
-                <i className="fas fa-boxes fa-2x text-gray-300"></i>
-                </div>
-              </div>
-            </div>
+      {loader && <Loader />}
+      <div className="nc-kpis">
+        {kpis.map((k, i) => (
+          <div key={k.label} className={`nc-card nc-kpi nc-rise ${k.tone}`} style={{ "--d": `${i * 70}ms` }}>
+            <div className="nc-kpi-icon"><i className={`fas ${k.icon}`} /></div>
+            <div className="nc-kpi-value"><CountUp value={k.value} /></div>
+            <div className="nc-kpi-label">{k.label}</div>
           </div>
-        </div>
-
-        {/* Repeat similar card elements for Total Doctors, Patients Screened, and Patients Diagnosed */}
-
-        <div className="col-xl-2 col-md-4 mb-4 mx-auto">
-          <div className="card border-left-primary shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                    Total Virtual Meetings
-                  </div>
-                  <div className="h5 mb-0 font-weight-bold text-gray-800">
-                  {virtualMeetingCount.totalMeeting}
-                  </div>
-                </div>
-                <div className="col-auto">
-                <i className="fas fa-laptop fa-2x text-gray-300"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-xl-2 col-md-4 mb-4 mx-auto">
-          <div className="card border-left-primary shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                    Total Physical Meetings
-                  </div>
-                  <div className="row no-gutters align-items-center">
-                    <div className="col-auto">
-                      <div className="h5 mb-0 font-weight-bold text-gray-800">
-                      {physicalMeetingCount.totalMeeting}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-auto">
-                <i className="fas fa-users fa-2x text-gray-300"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-xl-2 col-md-4 mb-4 mx-auto">
-          <div className="card border-left-primary shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                   Total Upcoming Meetings
-                  </div>
-                  <div className="h5 mb-0 font-weight-bold text-gray-800">
-                  {virtualMeetingCount.totalUpcomingMeeting + physicalMeetingCount.totalUpcomingMeeting}
-                  </div>
-                </div>
-                <div className="col-auto">
-                <i className="fas fa-exclamation-circle fa-2x text-gray-300"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        
-        <div className="col-xl-2 col-md-4 mb-4 mx-auto">
-          <div className="card border-left-primary shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                  Total Completed Meetings
-                  </div>
-                  <div className="h5 mb-0 font-weight-bold text-gray-800">
-                  {virtualMeetingCount.totalCompletedMeeting + physicalMeetingCount.totalCompletedMeeting}
-                 
-                  </div>
-                </div>
-                <div className="col-auto">
-                <i className="fas fa-check-circle fa-2x text-gray-300"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
-      
 
       <div className="d-sm-flex align-items-center justify-content-end mb-4">
         {/* <form className="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">

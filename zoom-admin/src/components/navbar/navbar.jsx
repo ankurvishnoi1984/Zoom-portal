@@ -1,31 +1,66 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import "../../../style/css/sb-admin-2.min.css"
+const PAGE_TITLES = {
+  "/dashboard": ["Dashboard", "Meeting activity across clients and departments"],
+  "/summaryReport": ["Summary Report", "Browse and export meeting records"],
+  "/group": ["Client Management", "Manage clients and their departments"],
+  "/employee": ["Employees", "Manage employee accounts"],
+};
 
-import "./navbar.css"
-import { useState } from "react";
 function Navbar({ children }) {
-    const navigate = useNavigate();
-    // const handelLogOut = () => {
-    //     sessionStorage.removeItem("IsAdminLoggedIn");
-    //     navigate("/");
-    //     //window.location.reload();
-    //   };
-    const roleId = sessionStorage.getItem('roleId');
-   
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const roleId = sessionStorage.getItem('roleId');
 
-      const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('nc-admin-sidebar') === 'collapsed');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+  const profileRef = useRef(null);
 
-      const [isSidebarVisible, setIsSidebarVisible] = useState(false);
+  const [title, subtitle] = PAGE_TITLES[pathname] || ["Admin Portal", ""];
 
-      const toggleSidebar = () => {
-        setIsSidebarVisible(!isSidebarVisible);
-      };
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 400);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
+  useEffect(() => {
+    if (!menuOpen && !mobileOpen && !isLogoutModalOpen) return;
+    const onDown = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) setMenuOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setMobileOpen(false);
+        setIsLogoutModalOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen, mobileOpen, isLogoutModalOpen]);
 
-   
-      console.log("is logout ",isLogoutModalOpen)
+  const toggleSidebar = () => {
+    if (window.matchMedia("(max-width: 960px)").matches) {
+      setMobileOpen((v) => !v);
+      return;
+    }
+    const next = !collapsed;
+    setCollapsed(next);
+    localStorage.setItem('nc-admin-sidebar', next ? 'collapsed' : 'open');
+  };
+
   const handleLogoutClick = () => {
+    setMenuOpen(false);
+    setMobileOpen(false);
     setIsLogoutModalOpen(true);
   };
 
@@ -38,180 +73,115 @@ function Navbar({ children }) {
     setIsLogoutModalOpen(false);
   };
 
-    return (
-    <div id="page-top">
-        <div id="wrapper">
-            {/* Sidebar */}
-            <ul className={`navbar-nav ${isSidebarVisible?"nav-show1":"nav-show"} bg-gradient-primary sidebar sidebar-dark accordion`}>
-                {/* Sidebar - Brand */}
-                <NavLink to={"/dashboard"} className="sidebar-brand d-flex align-items-center justify-content-center">
-                    {/* <div className="sidebar-brand-icon">
-                        <i className="fas fa-user"></i>
-                    </div>
-                    <div className="sidebar-brand-text mx-3">Logo</div> */}
+  const navClass = ({ isActive }) => `nc-nav-item${isActive ? " active" : ""}`;
 
-                
+  return (
+    <div id="page-top" className={`nc-shell${collapsed ? " is-collapsed" : ""}${mobileOpen ? " is-open" : ""}`}>
+      <aside className="nc-sidebar" aria-label="Main navigation">
+        <Link to="/dashboard" className="nc-brand" aria-label="Netcast home">
+          <img src="/images/Logo.png" alt="Logo" />
+          <span className="nc-brand-mark">N</span>
+        </Link>
 
-<img src="./images/Logo.png" alt="" style={{
-    marginTop: '20px',
-    backgroundColor: '#fff',
-    padding: '5px',
-    borderRadius: '.4em',
-    width: '70%',
-    marginBottom: '20px',
-  }}></img>
+        <div className="nc-nav-label">Admin</div>
+        <nav className="nc-nav">
+          <NavLink to="/dashboard" className={navClass} title="Dashboard">
+            <i className="fas fa-tachometer-alt" />
+            <span className="nc-nav-text">Dashboard</span>
+          </NavLink>
+          <NavLink to="/summaryReport" className={navClass} title="Summary Report">
+            <i className="fas fa-file-alt" />
+            <span className="nc-nav-text">Summary Report</span>
+          </NavLink>
+          {roleId == 200 && (
+            <NavLink to="/group" className={navClass} title="Client Management">
+              <i className="fas fa-users" />
+              <span className="nc-nav-text">Client Management</span>
+            </NavLink>
+          )}
+        </nav>
 
-                </NavLink>
-                <hr className="sidebar-divider my-0" />
-                {/* Nav Item - Dashboard */}
-                <li className="nav-item">
-                    <NavLink to={"/dashboard"} className={({isActive})=> isActive? "active-link nav-link" :"nav-link"}>
-                        <i className="fas fa-fw fa-tachometer-alt"></i>
-                        <span>Dashboard</span>
-                    </NavLink>
-                </li>
-                <hr className="sidebar-divider my-0" />
-                {/* <li className="nav-item ">
-                    <NavLink to={"/report"} className={({isActive})=> isActive? "active-link nav-link" :"nav-link"}>
-                        <i className="fas fa-fw fa-file-alt"></i>
-                        <span>Report</span>
-                    </NavLink>
-                </li> */}
-
-                <hr className="sidebar-divider my-0" />
-                {/* Nav Item - Summary Report */}
-                <li className="nav-item ">
-                    <NavLink to={"/summaryReport"} className={({isActive})=> isActive? "active-link nav-link" :"nav-link"}>
-                        <i className="fas fa-fw fa-file-alt"></i>
-                        <span>Summary Report</span>
-                    </NavLink>
-                </li>
-                <hr className="sidebar-divider my-0" />
-                {roleId == 200 && <li className="nav-item ">
-                    <NavLink to={"/group"} className={({isActive})=> isActive? "active-link nav-link" :"nav-link"}>
-                        <i className="fas fa-fw fa-user"></i>
-                        <span>Client Management</span>
-                    </NavLink>
-                </li>}
-                 {/* <li className="nav-item ">
-                    <NavLink to={"/employee"} className={({isActive})=> isActive? "active-link nav-link" :"nav-link"}>
-                        <i className="fas fa-fw fa-user"></i>
-                        <span>Employee</span>
-                    </NavLink>
-                </li> */}
-                
-            </ul>
-            {/* End of Sidebar */}
-            
-            {/* Content Wrapper */}
-            <div id="content-wrapper" className="d-flex flex-column">
-                {/* Main Content */}
-                <div id="content">
-                    {/* Topbar */}
-                    <nav className="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-                        {/* Sidebar Toggle (Topbar) */}
-                        <button onClick={toggleSidebar} className="btn btn-link d-md-none rounded-circle mr-3">
-                            <i className="fa fa-bars"></i>
-                        </button>
-                        {/* Topbar Search */}
-                        {/* <form className="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
-                            <div className="input-group">
-                                <input type="text" className="form-control bg-light border-0 small" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2" />
-                                <div className="input-group-append">
-                                    <button className="btn btn-primary" type="button">
-                                        <i className="fas fa-search fa-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </form> */}
-                        {/* Topbar Navbar */}
-                     
-                        <ul className="navbar-nav ml-auto">
-                        
-                            <li className="nav-item dropdown no-arrow dropdown1">
-                                <div className="nav-link dropdown-toggle">
-                                    <span className="mr-2 d-none d-lg-inline text-gray-600 small">Admin</span>
-                                    <img className="img-profile rounded-circle" src="/images/userimg.png" alt="Profile" />
-                                </div>
-                              
-                                <div className="dropdown-content">
-                                    <p className="dropdown-item ditem" onClick={handleLogoutClick}>
-                                        <i className="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                                        Logout
-                                    </p>
-                                </div>
-                            </li>
-                        </ul>
-                    </nav>
-                    {/* End of Topbar */}
-                    {/* Begin Page Content */}
-                     
-                     {children}
-                    {/* /.container-fluid */}
-                </div>
-                {/* End of Main Content */}
-                {/* Footer */}
-                <footer className="sticky-footer bg-white">
-                    <div className="container my-auto">
-                        <div className="copyright text-center my-auto">
-                            {/* Copyright text goes here */}
-                        </div>
-                    </div>
-                </footer>
-                {/* End of Footer */}
-            </div>
-            {/* End of Content Wrapper */}
+        <div className="nc-side-foot">
+          <button type="button" className="nc-nav-item" onClick={handleLogoutClick} title="Logout">
+            <i className="fas fa-sign-out-alt" />
+            <span className="nc-nav-text">Logout</span>
+          </button>
         </div>
-        {/* End of Page Wrapper */}
-        {/* Scroll to Top Button */}
-        <a className="scroll-to-top rounded" href="#page-top">
-            <i className="fas fa-angle-up"></i>
-        </a>
-      
+      </aside>
+
+      <div className="nc-scrim" onClick={() => setMobileOpen(false)} />
+
+      <div className="nc-main">
+        <header className="nc-topbar">
+          <button type="button" className="nc-icon-btn" onClick={toggleSidebar} aria-label="Toggle menu">
+            <i className="fas fa-bars" />
+          </button>
+          <div className="nc-topbar-title">
+            <strong>{title}</strong>
+            <span>Netcast Meeting Portal Admin</span>
+          </div>
+
+          <div className="nc-profile" ref={profileRef}>
+            <button
+              type="button"
+              className="nc-profile-btn"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              aria-label="Account menu"
+            >
+              <img src="/images/userimg.png" alt="" />
+              <span className="nc-profile-name">Admin</span>
+              <i className={`fas fa-chevron-down nc-chevron${menuOpen ? " open" : ""}`} />
+            </button>
+            {menuOpen && (
+              <div className="nc-menu" role="menu">
+                <div className="nc-menu-head">
+                  <strong>Admin</strong>
+                  Administrator account
+                </div>
+                <button type="button" role="menuitem" onClick={handleLogoutClick}>
+                  <i className="fas fa-sign-out-alt" /> Logout
+                </button>
+              </div>
+            )}
+          </div>
+        </header>
+
+        <main className="nc-content nc-page">
+          <div className="nc-page-head nc-rise">
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
+          </div>
+          {children}
+        </main>
+      </div>
+
+      <button
+        type="button"
+        className={`nc-top${showTop ? " show" : ""}`}
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label="Scroll to top"
+        tabIndex={showTop ? 0 : -1}
+      >
+        <i className="fas fa-arrow-up" />
+      </button>
+
       {isLogoutModalOpen && (
-        <div
-          className="popup-container fade show"
-        >
-          <div className="modal-dialog" >
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">
-                  Ready to Leave?
-                </h5>
-                <button
-                  className="close"
-                  type="button"
-                  onClick={handleLogoutCancel}
-                >
-                  <span>×</span>
-                </button>
-              </div>
-              <div className="modal-body">
-                Select Logout below if you are ready to end your current session.
-              </div>
-              <div className="modal-footer">
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                 
-                  onClick={handleLogoutCancel}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="btn btn-primary"
-                  onClick={handleLogoutConfirm}
-                 
-                >
-                  Logout
-                </button>
-              </div>
+        <div className="popup-container" onClick={handleLogoutCancel}>
+          <div className="popup" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <div className="popup-icon info"><i className="fas fa-sign-out-alt" /></div>
+            <h3>Ready to Leave?</h3>
+            <p>Select Logout below if you are ready to end your current session.</p>
+            <div className="popup-buttons">
+              <button type="button" className="nc-btn nc-btn-ghost" onClick={handleLogoutCancel}>Cancel</button>
+              <button type="button" className="nc-btn nc-btn-primary" onClick={handleLogoutConfirm} autoFocus>Logout</button>
             </div>
           </div>
         </div>
       )}
     </div>
-    );
+  );
 }
 
 export default Navbar;

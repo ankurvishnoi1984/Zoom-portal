@@ -1,0 +1,305 @@
+/* ===== Netcast brand theme layer =====
+   Logo colors: blue #1262b0, red #d8202a, gold #f2a900 */
+
+:root {
+  --nc-primary: #1262b0;
+  --nc-primary-600: #0e5294;
+  --nc-primary-700: #0b427a;
+  --nc-primary-50: #e1eefb;
+  --nc-primary-100: #c3dcf5;
+  --nc-accent: #d8202a;
+  --nc-brand-red: #d8202a;
+  --nc-brand-gold: #f2a900;
+  --nc-danger: #d8202a;
+  --nc-bg: #e3eef9;
+  --nc-surface: #f6faff;
+  --nc-surface-2: #ebf3fc;
+  --nc-line: #cfe1f4;
+  --nc-line-strong: #aecbea;
+  --nc-muted: #4f6a88;
+  --nc-text: #223f60;
+  --nc-ink: #0b2a4a;
+  --nc-ring: 0 0 0 4px rgba(18, 98, 176, 0.16);
+  --nc-gradient: linear-gradient(135deg, #2a86d6 0%, #1262b0 55%, #0c4a88 100%);
+  --nc-banner: linear-gradient(120deg, #0a3f78 0%, #1262b0 50%, #2a86d6 100%);
+  --nc-banner-shadow: 0 16px 34px -16px rgba(18, 98, 176, 0.7);
+  --nc-rainbow: linear-gradient(90deg, #1262b0 0%, #2a86d6 76%, #d8202a 76%, #d8202a 90%, #f2a900 90%, #f2a900 100%);
+  --nc-shadow: 0 1px 2px rgba(10, 50, 95, 0.05), 0 14px 34px -14px rgba(18, 98, 176, 0.3);
+}
+
+body {
+  background-color: var(--nc-bg);
+}
+
+::selection {
+  background: rgba(18, 98, 176, 0.2);
+}
+
+.nc-shell {
+  background:
+    radial-gradient(800px 500px at 0% 0%, rgba(42, 134, 214, 0.3), transparent 65%),
+    radial-gradient(800px 520px at 100% 0%, rgba(18, 98, 176, 0.2), transparent 65%),
+    radial-gradient(700px 500px at 95% 100%, rgba(242, 169, 0, 0.14), transparent 65%),
+    radial-gradient(700px 500px at 10% 100%, rgba(56, 160, 230, 0.22), transparent 65%),
+    linear-gradient(160deg, #d6e8fa 0%, #e6f1fc 50%, #d9ebfb 100%);
+  background-attachment: fixed;
+}
+
+/* Sidebar */
+.nc-sidebar {
+  background: linear-gradient(180deg, #1262b0 0%, #0d4d8e 50%, #0a3a6c 100%);
+  border-right: 0;
+  box-shadow: 8px 0 30px -12px rgba(10, 58, 108, 0.6);
+  color: #e1eefb;
+}
+
+.nc-brand img {
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+}
+
+.nc-brand-mark {
+  background: linear-gradient(135deg, #2a86d6, #1262b0);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.nc-nav-label {
+  color: rgba(225, 238, 251, 0.65);
+}
+
+.nc-nav-item {
+  color: #e1eefb !important;
+}
+
+.nc-nav-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff !important;
+}
+
+.nc-nav-item.active {
+  background: linear-gradient(135deg, #2f8fe0, #1a6fc0);
+  color: #fff !important;
+  box-shadow: inset 4px 0 0 var(--nc-brand-gold), 0 10px 22px -10px rgba(0, 20, 50, 0.8);
+}
+
+.nc-subnav > div {
+  border-left-color: rgba(255, 255, 255, 0.22);
+}
+
+.nc-subnav-item {
+  color: #c3dcf5 !important;
+}
+
+.nc-subnav-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff !important;
+}
+
+.nc-subnav-item.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff !important;
+}
+
+.nc-side-foot .nc-nav-item:hover {
+  background: rgba(216, 32, 42, 0.55);
+}
+
+.nc-sidebar :focus-visible {
+  outline-color: #fff;
+}
+
+/* Topbar */
+.nc-topbar {
+  background: linear-gradient(90deg, rgba(214, 232, 250, 0.9), rgba(232, 242, 252, 0.9), rgba(214, 232, 250, 0.9));
+  border-bottom: 0;
+  box-shadow: 0 6px 20px -14px rgba(18, 98, 176, 0.5);
+}
+
+.nc-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--nc-rainbow);
+}
+
+.nc-topbar-title strong {
+  color: #0b427a;
+}
+
+.nc-icon-btn {
+  border: 0;
+  background: var(--nc-gradient);
+  color: #fff;
+  box-shadow: 0 8px 16px -8px rgba(18, 98, 176, 0.8);
+}
+
+.nc-icon-btn:hover {
+  background: var(--nc-gradient);
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+.nc-profile-btn {
+  background: linear-gradient(135deg, #ffffff, #d6e8fa);
+  border-color: #aecbea;
+  color: #0b427a;
+}
+
+.nc-profile-btn:hover {
+  border-color: #2a86d6;
+  box-shadow: 0 0 0 4px rgba(18, 98, 176, 0.15);
+}
+
+.nc-menu {
+  background: linear-gradient(180deg, #eef5fd, #fff);
+  border-color: #c3dcf5;
+}
+
+/* Buttons */
+.nc-btn-ghost {
+  background: linear-gradient(135deg, #e1eefb, #cfe3f8);
+  border-color: #aecbea;
+  color: #0e5294 !important;
+}
+
+.nc-btn-ghost:hover:not(:disabled) {
+  background: var(--nc-gradient);
+  border-color: transparent;
+  color: #fff !important;
+  box-shadow: 0 8px 18px -8px rgba(18, 98, 176, 0.7);
+}
+
+.nc-btn-teal {
+  background: linear-gradient(135deg, #fff4d6, #ffe9b3);
+  border-color: #f5c95a;
+  color: #8a5a00 !important;
+}
+
+.nc-btn-teal:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f2a900, #d18f00);
+  color: #1f1600 !important;
+  box-shadow: 0 8px 18px -8px rgba(209, 143, 0, 0.7);
+}
+
+.nc-btn-pink {
+  background: linear-gradient(135deg, #fde8e9, #fbd5d7);
+  border-color: #f2a3a7;
+  color: #b81821 !important;
+}
+
+.nc-btn-pink:hover:not(:disabled) {
+  background: linear-gradient(135deg, #e63a43, #c01b24);
+  box-shadow: 0 8px 18px -8px rgba(216, 32, 42, 0.7);
+}
+
+/* Inputs and cards */
+.nc-input {
+  background-color: #fafcff;
+}
+
+.nc-input:focus {
+  border-color: #1262b0;
+  box-shadow: var(--nc-ring);
+}
+
+.nc-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(232, 242, 252, 0.94));
+  border-color: rgba(120, 170, 220, 0.5);
+}
+
+/* Login */
+.nc-login {
+  background:
+    radial-gradient(600px 400px at 100% 0%, rgba(242, 169, 0, 0.18), transparent 65%),
+    radial-gradient(600px 400px at 50% 100%, rgba(42, 134, 214, 0.3), transparent 65%),
+    linear-gradient(160deg, #d6e8fa, #e8f2fc 55%, #d3e6f9);
+}
+
+.nc-login-hero {
+  background: linear-gradient(150deg, #08305c 0%, #0e5294 40%, #1262b0 70%, #2a86d6 100%);
+}
+
+.nc-orb-1 { background: #5aaee8; }
+.nc-orb-2 { background: #2a86d6; }
+.nc-orb-3 { background: #8fc4ee; opacity: 0.35; }
+
+.nc-login-form {
+  max-width: 440px;
+  padding: 34px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-top: 4px solid #1262b0;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px -24px rgba(10, 63, 120, 0.45);
+}
+
+.nc-login-form h2 {
+  background: linear-gradient(90deg, #0a3f78, #1262b0, #2a86d6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nc-field-box .nc-input {
+  background-color: #eef5fd;
+}
+
+.nc-field-icon {
+  color: #1262b0;
+}
+
+/* Popups and loader */
+.popup-container {
+  background: rgba(6, 35, 68, 0.5);
+}
+
+.popup {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(170deg, #ffffff, #e8f2fc);
+}
+
+.popup::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--nc-rainbow);
+}
+
+.loader-overlay {
+  background: rgba(214, 232, 250, 0.6);
+}
+
+.loader {
+  background: conic-gradient(from 0deg, transparent 0%, #2a86d6 40%, #1262b0 75%, #d8202a 100%);
+}
+
+@media (max-width: 960px) {
+  .nc-shell.is-open .nc-sidebar {
+    background: linear-gradient(180deg, #1262b0 0%, #0d4d8e 50%, #0a3a6c 100%);
+  }
+}
+
+@media (max-width: 900px) {
+  .nc-login {
+    background:
+      radial-gradient(500px 300px at 100% 0%, rgba(242, 169, 0, 0.2), transparent 65%),
+      radial-gradient(500px 300px at 0% 100%, rgba(42, 134, 214, 0.35), transparent 65%),
+      linear-gradient(160deg, #d6e8fa, #e8f2fc 55%, #d3e6f9);
+  }
+
+  .nc-login-panel {
+    padding: 24px 16px;
+  }
+
+  .nc-login-form {
+    padding: 26px 20px;
+  }
+}

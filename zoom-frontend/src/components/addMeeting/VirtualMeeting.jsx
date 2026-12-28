@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react'
 import axios from 'axios'
 
 import './PhysicalMeeting.css'
+import MeetingSteps from './MeetingSteps'
 import { API_URL } from '../../utils/constant'
 import { toast } from 'react-toastify'
 import { useNavigate } from 'react-router-dom'
@@ -17,12 +18,12 @@ const ModernInput = ({ label, ...props }) => (
     <input
       {...props}
       className="w-full h-11 px-4 rounded-xl
-                 !border !border-blue-300 !bg-white
+                 border border-blue-300 bg-white
                  placeholder-gray-400
-                 focus:!outline-none
-                 focus:!ring-2 focus:!ring-blue-500/40
-                 focus:!border-blue-500
-                 hover:!border-blue-400
+                 focus:outline-none
+                 focus:ring-2 focus:ring-blue-500/40
+                 focus:border-blue-500
+                 hover:border-blue-400
                  transition-all duration-200"
     />
   </div>
@@ -639,7 +640,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
                                     <div className="page-wrapper">
 
                                         <div className="page-body">
-                                            <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm !border !border-gray-200">
+                                            <div className="nc-form-card">
                                         <div className="px-8 py-6 border-b border-gray-100">
     <h2 className="text-xl font-semibold text-gray-800">
       Add Virtual Meeting
@@ -654,28 +655,16 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
                                                         <div className="col-lg-12 col-xl-12">
                                                            
                                                          
-                                                         <div className="flex flex-wrap gap-2 mb-8">
-
-  {[
+                                                         <MeetingSteps
+  steps={[
     { id: 1, label: "Meeting Details" },
     { id: 2, label: "Configuration" },
     { id: 3, label: "Speaker Details" },
     { id: 4, label: "Select Template" },
-  ].map((tab) => (
-    <button
-      key={tab.id}
-      onClick={() => handelIndexChange(tab.id)}
-      className={`px-4 py-2 rounded-lg text-sm font-medium transition
-        ${
-          currentIndex === tab.id
-            ? "bg-blue-600 text-white shadow"
-            : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-        }`}
-    >
-      {tab.label}
-    </button>
-  ))}
-</div>
+  ]}
+  current={currentIndex}
+  onChange={handelIndexChange}
+/>
                                                             
                                                             <div className="tab-content card-block">
                                                                 {currentIndex===1 ? (
@@ -692,7 +681,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
           handelSetClientId(e.target.value);
           handelSetDeptId(null);
         }}
-        className="w-full h-11 rounded-lg !border !border-blue-200 px-3 bg-white
+        className="w-full h-11 rounded-lg border border-blue-200 px-3 bg-white
                    focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
         <option value="">Select client</option>
@@ -712,7 +701,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
     <select
       value={deptId || ""}
       onChange={(e) => handelSetDeptId(e.target.value)}
-      className="w-full h-11 rounded-lg !border !border-blue-200 px-3 bg-white
+      className="w-full h-11 rounded-lg border border-blue-200 px-3 bg-white
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
     >
       <option value="">Select department</option>
@@ -732,7 +721,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
     <input
       type="text"
       onChange={(e) => setTitle(e.target.value)}
-      className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+      className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
       placeholder="Enter meeting title"
     />
@@ -746,7 +735,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
     <input
       type="datetime-local"
       onChange={(e) => setDate(e.target.value)}
-      className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+      className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
     />
   </div>
@@ -760,7 +749,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
       type="number"
       placeholder="Enter duration"
       onChange={(e) => setDuration(e.target.value)}
-      className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+      className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
     />
   </div>
@@ -773,7 +762,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
     <input
       type="text"
       onChange={(e) => setMCoordinatorName(e.target.value)}
-      className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+      className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
     />
   </div>
@@ -786,7 +775,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
     <input
       type="number"
       onChange={(e) => setMobileNumber(e.target.value)}
-      className="w-full h-11 rounded-lg !border !border-blue-200 px-3
+      className="w-full h-11 rounded-lg border border-blue-200 px-3
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
     />
   </div>
@@ -842,7 +831,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
       <select
         name="select"
         onChange={handleSelectChange}
-        className="w-full h-11 rounded-xl !border !border-blue-200 px-4 text-sm
+        className="w-full h-11 rounded-xl border border-blue-200 px-4 text-sm
                    focus:outline-none focus:ring-2 focus:ring-blue-500
                    bg-white"
       >
@@ -877,7 +866,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
           <label
             key={e.Fid}
             className="flex items-center gap-2 p-2 rounded-lg
-                       hover:bg-blue-50 cursor-pointer !border !border-gray-100"
+                       hover:bg-blue-50 cursor-pointer border border-gray-100"
           >
             <input
               type="checkbox"
@@ -905,7 +894,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
           <label
             key={e.Fid}
             className="flex items-center gap-2 p-2 rounded-lg
-                       hover:bg-blue-50 cursor-pointer !border !border-gray-100"
+                       hover:bg-blue-50 cursor-pointer border border-gray-100"
           >
             <input
               type="checkbox"
@@ -944,7 +933,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
         value={hostUserName}
         onChange={(e) => setHostUserName(e.target.value)}
         placeholder="Enter host username"
-        className="w-full h-11 rounded-xl !border !border-blue-200 px-4 text-sm
+        className="w-full h-11 rounded-xl border border-blue-200 px-4 text-sm
                    focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
     </div>
@@ -962,7 +951,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
         value={hostPassword}
         onChange={(e) => setHostPassword(e.target.value)}
         placeholder="Enter host password"
-        className="w-full h-11 rounded-xl !border !border-blue-200 px-4 text-sm
+        className="w-full h-11 rounded-xl border border-blue-200 px-4 text-sm
                    focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
     </div>
@@ -972,7 +961,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   <div className="flex items-center justify-between pt-4">
     <button
       onClick={() => handelIndexChange(1)}
-      className="px-5 h-11 rounded-lg !border !border-gray-300
+      className="px-5 h-11 rounded-lg border border-gray-300
                  text-gray-700 font-medium hover:bg-gray-50 transition"
     >
       ← Previous
@@ -1016,7 +1005,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
         <div
           key={e.Id}
           className="flex items-center justify-between
-                     bg-white !border !border-gray-200
+                     bg-white border border-gray-200
                      rounded-xl p-4 shadow-sm hover:shadow-md transition"
         >
           {/* Left: Image + Info */}
@@ -1073,7 +1062,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   <div className="flex justify-between mt-8">
     <button
       onClick={() => handelIndexChange(2)}
-      className="px-5 py-2 rounded-lg !border !border-gray-300
+      className="px-5 py-2 rounded-lg border border-gray-300
                  text-gray-600 hover:bg-gray-100 transition"
     >
       ← Previous
@@ -1100,7 +1089,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
                                                                          {posteList && posteList.length>0 && posteList.map((e)=>(
  
                                                                                  <div key={e.poster_id} className="col-sm-6 col-xl-4">
-                                                                                     <div className="card">
+                                                                                     <div className={posterid === e.poster_id ? "card is-selected" : "card"}>
                                                                                          <div className="containerc">
                                                                                              <img 
                                                                                          crossOrigin="anonymous"
@@ -1126,7 +1115,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
                                                                                          </div>
                                                                                          <button type="button"
                                                                                          onClick={()=>handelPosterSelect(e.poster_name,e.poster_id)}
-                                                                                             className="btn btn-primary mx-auto mt-3 mb-3">Select</button>
+                                                                                             className="btn btn-primary mx-auto mt-3 mb-3">{posterid === e.poster_id ? "Selected" : "Select"}</button>
                                                                                      </div>
                                                                                  </div>
                                                                                  ))}
@@ -1191,7 +1180,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
             
                 {isPopUpOpen && (
   <div
-    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+    className="nc-modal fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
     onClick={() => setIsPopUpOpen(false)}
   >
     <div
@@ -1295,7 +1284,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
 
           {isEditPopUpOpen && (
   <div
-    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+    className="nc-modal fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
     onClick={handelCloseEditPopup}
   >
     <div
@@ -1400,7 +1389,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
               onChange={(e) => field.setter(e.target.value)}
               placeholder={field.placeholder}
               className="w-full h-11 px-4 rounded-xl
-                         !border !border-blue-300 bg-white
+                         border border-blue-300 bg-white
                          placeholder-gray-400
                          focus:outline-none
                          focus:ring-2 focus:ring-blue-500/40
@@ -1429,7 +1418,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
             
             {isPreviewOpen && (
   <div
-    className="fixed inset-0 z-50 flex items-center justify-center
+    className="nc-modal fixed inset-0 z-50 flex items-center justify-center
                bg-black/50 backdrop-blur-sm p-4"
     onClick={handelClosePreviewPopup}
   >
