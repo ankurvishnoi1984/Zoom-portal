@@ -5,17 +5,17 @@
     display: inline-block;
   }
   
-  /* Gear Icon Button */
-  .gear-button-box {
+  /* Row action button */
+  .action-button-box {
     background-color: transparent;
     border: none;
     cursor: pointer;
-    font-size: 22px;
+    font-size: 16px;
     color: #333;
   }
   
-  .gear-button-box:hover {
-    color: #007bff;
+  .action-button-box:hover {
+    color: #1262b0;
   }
   
   /* Dropdown Menu */

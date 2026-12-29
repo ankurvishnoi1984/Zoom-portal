@@ -342,21 +342,26 @@ const getAllClient = async()=>{
                        <td>{client.ContactNumber}</td>
 
                        <td>
+                       <div className="nc-row-actions">
                        <button
-                  className="btn btn-primary btn-sm mr-2 rounded-circle"
+                  type="button"
+                  className="nc-expand-btn"
+                  aria-label={openClientId === client.ClientCode ? "Hide departments" : "Show departments"}
+                  aria-expanded={openClientId === client.ClientCode}
                   onClick={() => toggleAccordion(client.ClientCode)}
                 >
                   <i className={`fa ${openClientId === client.ClientCode ? "fa-minus" : "fa-plus"}`}></i>
                 </button>
                           <div className="dropdown-container-box">
-                                  <button className="gear-button-box">
-                                    <i className="fas fa-cog"></i>
+                                  <button type="button" className="action-button-box" aria-label={`Actions for ${client.FullName}`} aria-haspopup="menu">
+                                    <i className="fas fa-ellipsis-v"></i>
                                   </button>
 
-                                  <div className="dropdown-menu-box">
+                                  <div className="dropdown-menu-box" role="menu">
                                   
                                  
                           <button
+                            type="button"
                             className="dropdown-item-box"
                             onClick={() => handelClientEdit(client.ClientCode)}
                           >
@@ -366,54 +371,61 @@ const getAllClient = async()=>{
                             ></i> Edit
                           </button>
                        <button
+                            type="button"
                             className="dropdown-item-box"
                            
                             onClick={() => handelClientDelete(client.ClientCode)}
                           >
-                            <i className="fas fa-trash"></i>Delete
+                            <i className="fas fa-trash"></i> Delete
                           </button>
                                    
                                   </div>
                           </div>
+                       </div>
                        </td>
                    </tr>
 
 {openClientId === client.ClientCode && (
   <tr>
-    <td colSpan="5">
-      <div className="card card-body position-relative">
-        {/* <h6>Departments</h6> */}
-        <button
-          className="btn btn-sm btn-primary add-department-btn"
-          onClick={handelAddUser}
-          title="Add Department"
-        >
-          + Add Department
-        </button>
-        <table className="table mt-4">
+    <td colSpan="4">
+      <div className="nc-dept-panel">
+        <div className="nc-dept-head">
+          <div>
+            <strong>Departments</strong>
+            <span>{departmentList.length} linked to {client.FullName}</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-sm btn-primary"
+            onClick={handelAddUser}
+            title="Add Department"
+          >
+            <i className="fas fa-plus"></i> Add Department
+          </button>
+        </div>
+        {departmentList.length > 0 ? (
+        <table className="table nc-dept-table">
           <thead>
             <tr>
-              {/* <th>#</th> */}
               <th>Department Name</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {departmentList.length> 0 &&
-                  departmentList.map((e) => {
+                  {departmentList.map((e) => {
                     return (
                       <tr key={e.DeptId}>
-                        {/* <td>{e.DeptId}</td> */}
                         <td>{e.DeptName}</td>
                         <td>
                           <div className="dropdown-container-box">
-                                  <button className="gear-button-box">
-                                    <i className="fas fa-cog"></i>
+                                  <button type="button" className="action-button-box" aria-label={`Actions for ${e.DeptName}`} aria-haspopup="menu">
+                                    <i className="fas fa-ellipsis-v"></i>
                                   </button>
 
-                                  <div className="dropdown-menu-box">
+                                  <div className="dropdown-menu-box" role="menu">
                                   
                                     <button
+                            type="button"
                             className="dropdown-item-box"
                             onClick={() => handelEdit(e.DeptId)}
                           >
@@ -423,6 +435,7 @@ const getAllClient = async()=>{
                             ></i> Edit
                           </button>
                           <button
+                            type="button"
                             className="dropdown-item-box"
                             
                             onClick={() => handelDelete(e.DeptId)}
@@ -438,6 +451,9 @@ const getAllClient = async()=>{
                   })}
           </tbody>
         </table>
+        ) : !loader ? (
+          <p className="nc-dept-empty">No departments added for this client yet.</p>
+        ) : null}
       </div>
     </td>
   </tr>

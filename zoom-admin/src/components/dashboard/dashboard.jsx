@@ -956,8 +956,8 @@ function Dashboard() {
                         <td>{e.DeptName}</td>
                         {/* <td>
                               <div className="dropdown-container-box">
-                                  <button className="gear-button-box">
-                                    <i className="fas fa-cog"></i>
+                                  <button type="button" className="action-button-box" aria-label="Meeting actions" aria-haspopup="menu">
+                                    <i className="fas fa-ellipsis-v"></i>
                                   </button>
 
                                   <div className="dropdown-menu-box">
@@ -984,8 +984,8 @@ function Dashboard() {
                         <td>{e.DeptName}</td>
                         {/* <td>
                               <div className="dropdown-container-box">
-                                  <button className="gear-button-box">
-                                    <i className="fas fa-cog"></i>
+                                  <button type="button" className="action-button-box" aria-label="Meeting actions" aria-haspopup="menu">
+                                    <i className="fas fa-ellipsis-v"></i>
                                   </button>
 
                                   <div className="dropdown-menu-box">
