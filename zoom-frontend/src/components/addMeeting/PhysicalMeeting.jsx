@@ -1,6 +1,7 @@
 import axios from 'axios';
 import React, { useContext, useEffect, useState } from 'react'
 import { API_URL } from '../../utils/constant';
+import { endAfterStart, filled, mobileOk } from '../../utils/formRules';
 
 import './PhysicalMeeting.css'
 import MeetingSteps from './MeetingSteps'
@@ -9,10 +10,10 @@ import { useNavigate } from 'react-router-dom';
 import Loader from '../../utils/Loader';
 import ConfirmationPopup from '../popup/Popup';
 import { LoginContext } from '../../context/LoginContext';
-const ModernInput = ({ label, ...props }) => (
+const ModernInput = ({ label, required, ...props }) => (
   <div>
     <label className="block text-sm font-medium text-gray-700 mb-1">
-      {label}
+      {label}{required ? <span className="nc-req">*</span> : null}
     </label>
     <input
       {...props}
@@ -92,20 +93,26 @@ const PhysicalMeeting = () => {
   // console.log("all speaker",allSpeaker)
 
   async function getPoster() {
-    if (!clientId || !deptId) return;
+    if (!clientId || !deptId) {
+      setPosterList([]);
+      return;
+    }
     const spkCount = allSpeaker.length;
     if (spkCount > 4) {
+      setPosterList([]);
       alert("Poster not found Please remove one or more speaker")
       return;
     }
     try {
       const res = await axios.post(`${API_URL}/poster/getPoster`, { deptId, clientId, spkCount });
       if (res.data.errorCode === "1") {
-
-        setPosterList(res.data.data)
+        setPosterList(res.data.data || [])
+      } else {
+        setPosterList([])
       }
     } catch (error) {
       console.log(error)
+      setPosterList([])
     }
   }
 
@@ -134,6 +141,10 @@ const PhysicalMeeting = () => {
   useEffect(() => {
     getPoster();
   }, [allSpeaker, clientId, deptId])
+
+  useEffect(() => {
+    if (currentIndex == 3) getPoster();
+  }, [currentIndex])
 
   useEffect(() => {
     const loadClients = async () => {
@@ -195,8 +206,8 @@ const PhysicalMeeting = () => {
 
   const handelAddSpeaker = async () => {
 
-    if (!image || !name || !qualification) {
-      toast.error('Missing required field');
+    if (!image || !filled(name) || !filled(qualification)) {
+      toast.error('Speaker photo, name and qualification are required');
       return;
     }
     setLoader(true);
@@ -280,6 +291,10 @@ const PhysicalMeeting = () => {
 
 
   const handelSpeakerUpdate = async (id) => {
+    if (!filled(name1) || !filled(qualification1)) {
+      toast.error('Speaker name and qualification are required');
+      return;
+    }
 
     setLoader(true)
     const formData = new FormData();
@@ -412,8 +427,16 @@ const PhysicalMeeting = () => {
       toast.error('Please select Client and Department');
       return;
     }
-    if (!title || !sdate || !edate || !cname || !cmobile || !venue) {
-      toast.error('Missing required field');
+    if (!filled(title) || !filled(sdate) || !filled(edate) || !filled(cname) || !filled(cmobile) || !filled(venue)) {
+      toast.error('Please fill all required fields');
+      return;
+    }
+    if (!endAfterStart(sdate, edate)) {
+      toast.error('End date must be after the start date');
+      return;
+    }
+    if (!mobileOk(cmobile)) {
+      toast.error('Enter a 10 digit coordinator mobile number');
       return;
     }
     setLoader(true)
@@ -491,7 +514,7 @@ const PhysicalMeeting = () => {
                                 {roleId === "101" && (
                                   <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                      Client
+                                      Client <span className="nc-req">*</span>
                                     </label>
                                     <select
                                       value={clientId || ""}
@@ -514,7 +537,7 @@ const PhysicalMeeting = () => {
 
                                 <div className={roleId === "101" ? "" : "md:col-span-2"}>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Department
+                                    Department <span className="nc-req">*</span>
                                   </label>
                                   <select
                                     value={deptId || ""}
@@ -534,7 +557,7 @@ const PhysicalMeeting = () => {
                                 {/* Meeting Title */}
                                 <div className="md:col-span-2">
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Meeting Title
+                                    Meeting Title <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="text"
@@ -548,7 +571,7 @@ const PhysicalMeeting = () => {
                                 {/* Start Date */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Meeting Start Date
+                                    Meeting Start Date <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="datetime-local"
@@ -561,7 +584,7 @@ const PhysicalMeeting = () => {
                                 {/* End Date */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Meeting End Date
+                                    Meeting End Date <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="datetime-local"
@@ -574,7 +597,7 @@ const PhysicalMeeting = () => {
                                 {/* Venue */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Venue
+                                    Venue <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="text"
@@ -587,7 +610,7 @@ const PhysicalMeeting = () => {
                                 {/* Coordinator Name */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Coordinator Name
+                                    Coordinator Name <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="text"
@@ -600,7 +623,7 @@ const PhysicalMeeting = () => {
                                 {/* Coordinator Mobile */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Coordinator Mobile
+                                    Coordinator Mobile <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="number"
@@ -730,7 +753,7 @@ const PhysicalMeeting = () => {
                               <form action="" id="Test &amp; Survey" method="post"
                                 className="card tabcontent" style={{ display: 'block' }}>
                                 <div className="row row-cards row-deck">
-                                  {posteList && posteList.length > 0 && posteList.map((e) => (
+                                  {posteList && posteList.length > 0 ? posteList.map((e) => (
 
                                     <div key={e.poster_id} className="col-sm-6 col-xl-4">
                                       <div className={posterid === e.poster_id ? "card is-selected" : "card"}>
@@ -762,7 +785,9 @@ const PhysicalMeeting = () => {
                                           className="btn btn-primary mx-auto mt-3 mb-3">{posterid === e.poster_id ? "Selected" : "Select"}</button>
                                       </div>
                                     </div>
-                                  ))}
+                                  )) : (
+                                    <p className="nc-template-empty">No templates are available for this speaker count.</p>
+                                  )}
 
 
                                 </div>
@@ -871,19 +896,21 @@ const PhysicalMeeting = () => {
                 onChange={(e) => setImage(e.target.files[0])}
               />
 
-              <p className="text-sm text-gray-500 mt-2">Speaker Photo</p>
+              <p className="text-sm text-gray-500 mt-2">Speaker Photo <span className="nc-req">*</span></p>
             </div>
 
             {/* Form */}
             <div className="space-y-4">
               <ModernInput
                 label="Speaker Name"
+                required
                 placeholder="Enter speaker name"
                 onChange={(e) => setName(e.target.value)}
               />
 
               <ModernInput
                 label="Speaker Qualification"
+                required
                 placeholder="Enter qualification"
                 onChange={(e) => setQualification(e.target.value)}
               />
@@ -990,12 +1017,14 @@ const PhysicalMeeting = () => {
               {[
                 {
                   label: "Speaker Name",
+                  required: true,
                   value: name1,
                   setter: setName1,
                   placeholder: "Enter speaker name",
                 },
                 {
                   label: "Speaker Qualification",
+                  required: true,
                   value: qualification1,
                   setter: setQualification1,
                   placeholder: "Enter qualification",
@@ -1021,7 +1050,7 @@ const PhysicalMeeting = () => {
               ].map((field, idx) => (
                 <div key={idx}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {field.label}
+                    {field.label}{field.required ? <span className="nc-req">*</span> : null}
                   </label>
 
                   <input

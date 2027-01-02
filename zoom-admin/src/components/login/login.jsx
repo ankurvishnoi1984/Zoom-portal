@@ -15,6 +15,10 @@ const Login = () => {
       e.preventDefault();
       if (submitting) return;
       setError("");
+      if (!String(username).trim() || !String(password).trim()) {
+        setError("Please enter username and password");
+        return;
+      }
       setSubmitting(true);
       //console.log(username,password)
       try {
@@ -73,7 +77,7 @@ const Login = () => {
           <p>Use your administrator credentials to continue.</p>
 
           <div className="nc-field">
-            <label htmlFor="exampleInputEmail">Username</label>
+            <label htmlFor="exampleInputEmail">Username <span className="nc-req">*</span></label>
             <div className="nc-field-box">
               <span className="nc-field-icon"><i className="fas fa-user" /></span>
               <input
@@ -89,7 +93,7 @@ const Login = () => {
           </div>
 
           <div className="nc-field">
-            <label htmlFor="exampleInputPassword">Password</label>
+            <label htmlFor="exampleInputPassword">Password <span className="nc-req">*</span></label>
             <div className="nc-field-box">
               <span className="nc-field-icon"><i className="fas fa-lock" /></span>
               <input

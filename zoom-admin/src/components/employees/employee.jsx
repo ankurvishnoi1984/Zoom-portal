@@ -82,12 +82,10 @@ function Employee() {
     e.preventDefault();
 
     if (
-      !name ||
-      !empcode ||
-       !hq ||
-      //  !designation ||
-      // !reporting ||
-      !password
+      !String(name || "").trim() ||
+      !String(empcode || "").trim() ||
+       !String(hq || "").trim() ||
+      !String(password || "").trim()
     ) {
       toast.error("Missing required fields");
       return;
@@ -298,7 +296,7 @@ function Employee() {
                 <form onSubmit={handleSubmit}>
                   <div className="form-row">
                     <div className="form-group col-md-6">
-                      <label htmlFor="inputName4">Name Of Employee</label>
+                      <label htmlFor="inputName4">Name Of Employee <span className="nc-req">*</span></label>
                       <input
                         type="text"
                         onChange={(e) => {
@@ -311,7 +309,7 @@ function Employee() {
                       />
                     </div>
                     <div className="form-group col-md-6">
-                      <label htmlFor="Code">Employee Code</label>
+                      <label htmlFor="Code">Employee Code <span className="nc-req">*</span></label>
                       <input
                         type="number"
                         onChange={(e) => {
@@ -325,7 +323,7 @@ function Employee() {
                     </div>
                     
                     <div className="form-group col-md-6">
-                      <label htmlFor="HQ">HQ</label>
+                      <label htmlFor="HQ">HQ <span className="nc-req">*</span></label>
                       <input
                         type="text"
                         onChange={(e) => {
@@ -387,7 +385,7 @@ function Employee() {
                       </select>
                     </div> */}
                     <div className="form-group col-md-6">
-                      <label htmlFor="password">Password</label>
+                      <label htmlFor="password">Password <span className="nc-req">*</span></label>
                       <input
                         type="text"
                         onChange={(e) => {

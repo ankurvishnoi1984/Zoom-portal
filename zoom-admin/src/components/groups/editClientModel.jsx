@@ -19,11 +19,15 @@ function EditClientModel({ setEditUserModel, empData, getfun }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (
-      !contactNumber ||
-      !contactPerson ||
-      !clientName
+      !String(contactNumber || "").trim() ||
+      !String(contactPerson || "").trim() ||
+      !String(clientName || "").trim()
     ) {
       toast.error("Please enter required field");
+      return;
+    }
+    if(!/^[0-9]{10}$/.test(String(contactNumber).trim())){
+      toast.error("Enter a 10 digit contact number");
       return;
     }
    
@@ -83,7 +87,7 @@ function EditClientModel({ setEditUserModel, empData, getfun }) {
             <form onSubmit={handleSubmit}>
             <div className="form-row">
                     <div className="form-group col-md-6">
-                      <label htmlFor="inputName4">Client Name</label>
+                      <label htmlFor="inputName4">Client Name <span className="nc-req">*</span></label>
                       <input type="text" className="form-control d-block" 
                       placeholder="Client Name"
                    onChange={(e) => {
@@ -93,7 +97,7 @@ function EditClientModel({ setEditUserModel, empData, getfun }) {
                   />  
                     </div>
                     <div className="form-group col-md-6">
-                      <label htmlFor="inputName4">Contact Person</label>
+                      <label htmlFor="inputName4">Contact Person <span className="nc-req">*</span></label>
                       <input type="text" className="form-control d-block" 
                   placeholder="Contact Person"
                   onChange={(e) => {
@@ -103,7 +107,7 @@ function EditClientModel({ setEditUserModel, empData, getfun }) {
                   />   
                     </div>
                     <div className="form-group col-md-6">
-                      <label htmlFor="inputName4">Contact Number</label>
+                      <label htmlFor="inputName4">Contact Number <span className="nc-req">*</span></label>
                       <input type="text" className="form-control d-block" 
                       placeholder="Contact Number"
                      maxLength={10}

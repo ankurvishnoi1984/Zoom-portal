@@ -23,7 +23,7 @@ const Login = () => {
     e?.preventDefault();
     if (submitting) return;
     // Handle login logic here
-    if(!username || !password){
+    if(!String(username).trim() || !String(password).trim()){
       toast.error("Please Provide Username or Password");
       return;
     }
@@ -87,7 +87,7 @@ const Login = () => {
           <p>Sign in to continue to your meeting dashboard.</p>
 
           <div className="nc-field">
-            <label htmlFor="login-user">User ID</label>
+            <label htmlFor="login-user">User ID <span className="nc-req">*</span></label>
             <div className="nc-field-box">
               <span className="nc-field-icon"><FiUser /></span>
               <input
@@ -103,7 +103,7 @@ const Login = () => {
           </div>
 
           <div className="nc-field">
-            <label htmlFor="login-pass">Password</label>
+            <label htmlFor="login-pass">Password <span className="nc-req">*</span></label>
             <div className="nc-field-box">
               <span className="nc-field-icon"><FiLock /></span>
               <input

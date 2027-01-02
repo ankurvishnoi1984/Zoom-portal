@@ -33,13 +33,10 @@ function EditModel({setEditUserModel,empData,getfun}){
     e.preventDefault();
     //console.log("required field",name,empcode,statee,hq)
     //console.log("reporting",typeof(reporting))
-    if (!name|| 
-      !empcode || 
-      // !statee || 
-       !hq || 
-      // !designatione || 
-      !password 
-      //!rolee
+    if (!String(name || "").trim() ||
+      !String(empcode || "").trim() ||
+       !String(hq || "").trim() ||
+      !String(password || "").trim()
     ) {
         toast.error("Missing required fields");
         return;
@@ -94,14 +91,14 @@ function EditModel({setEditUserModel,empData,getfun}){
             <form onSubmit={handleSubmit}>
               <div className="form-row">
                 <div className="form-group col-md-6">
-                  <label htmlFor="inputName4">Name Of Employee</label>
+                  <label htmlFor="inputName4">Name Of Employee <span className="nc-req">*</span></label>
                   <input type="text" value ={name} onChange={(e)=>{
                       setName(e.target.value)
                   }} 
                   className="form-control" id="inputName4" name="name" placeholder="Name"  />
                 </div>
                 <div className="form-group col-md-6">
-                  <label htmlFor="Code">Employee Code</label>
+                  <label htmlFor="Code">Employee Code <span className="nc-req">*</span></label>
                   <input type="number" value ={empcode}  onChange={(e)=>{
                       setEmpcode(e.target.value)
                   }}
@@ -116,7 +113,7 @@ function EditModel({setEditUserModel,empData,getfun}){
                 </div> */}
               
                 <div className="form-group col-md-6">
-                  <label htmlFor="HQ">HQ</label>
+                  <label htmlFor="HQ">HQ <span className="nc-req">*</span></label>
                   <input type="text" value ={hq} 
                   onChange={(e)=>{
                     setHq(e.target.value)
@@ -151,7 +148,7 @@ function EditModel({setEditUserModel,empData,getfun}){
                 </div> */}
                
                 <div className="form-group col-md-6">
-                  <label htmlFor="password">Password</label>
+                  <label htmlFor="password">Password <span className="nc-req">*</span></label>
                   <input type="text" value ={password}  onChange={(e)=>{
                       setPassword(e.target.value)
                   }}

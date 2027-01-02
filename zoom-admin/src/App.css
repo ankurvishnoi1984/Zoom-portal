@@ -823,6 +823,25 @@ h1, h2, h3, h4, h5, h6 {
   .nc-content .container-fluid > .d-sm-flex.mb-4 > .btn { width: 100%; }
 }
 
+.nc-req {
+  margin-left: 3px;
+  color: #d8202a;
+  font-weight: 700;
+}
+
+.nc-field-error {
+  display: block;
+  margin-top: 4px;
+  color: #b81821;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.nc-shell .is-invalid,
+.nc-login-form .is-invalid {
+  border-color: #d8202a !important;
+}
+
 /* ===== Colorful pages ===== */
 
 .nc-page-head {

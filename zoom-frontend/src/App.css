@@ -1490,6 +1490,36 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: var(--nc-shadow-lg);
 }
 
+.nc-req {
+  margin-left: 3px;
+  color: #d8202a;
+  font-weight: 700;
+}
+
+.nc-field-error {
+  display: block;
+  margin-top: 4px;
+  color: #b81821;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.nc-form-card .is-invalid,
+.nc-modal .is-invalid,
+.nc-login-form .is-invalid {
+  border-color: #d8202a !important;
+}
+
+.nc-template-empty {
+  margin: 8px 0 0;
+  padding: 28px 16px;
+  border: 1px dashed #aecbea;
+  border-radius: 14px;
+  background: #f6faff;
+  color: #4f6a88;
+  text-align: center;
+}
+
 /* ===== Colorful pages ===== */
 
 .nc-hero {

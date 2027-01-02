@@ -58,8 +58,12 @@ function Group() {
 
   const handleGroupSubmit = async(e)=>{
        e.preventDefault();
-      if(!clientName || !contactPerson || !contactNumber){
+      if(!String(clientName).trim() || !String(contactPerson).trim() || !String(contactNumber).trim()){
         toast.error("Please fill all required field");
+        return;
+      }
+      if(!/^[0-9]{10}$/.test(String(contactNumber).trim())){
+        toast.error("Enter a 10 digit contact number");
         return;
       }
       try {
@@ -159,7 +163,7 @@ function Group() {
     e.preventDefault();
 
     if (
-      !departmentName ||
+      !String(departmentName).trim() ||
       !clientId1
     ) {
       toast.error("Missing required fields");
@@ -505,7 +509,7 @@ const getAllClient = async()=>{
                 <form onSubmit={handleSubmit}>
                   <div className="form-row">
                   <div className="form-group col-md-6">
-                      <label htmlFor="inputState">Select Client</label>
+                      <label htmlFor="inputState">Select Client <span className="nc-req">*</span></label>
                       <select
                       className="form-control"
                     onChange={(e)=>{
@@ -521,7 +525,7 @@ const getAllClient = async()=>{
                     </div>
 
                     <div className="form-group col-md-6">
-                      <label htmlFor="inputName4">Name of Department</label>
+                      <label htmlFor="inputName4">Name of Department <span className="nc-req">*</span></label>
                       <input
                         type="text"
                         onChange={(e) => {
@@ -577,7 +581,7 @@ const getAllClient = async()=>{
                <form onSubmit={handleGroupSubmit}>
                   <div className="form-row">
                     <div className="form-group col-md-6">
-                      <label>Name of Client</label>
+                      <label>Name of Client <span className="nc-req">*</span></label>
                       <input
                       className="form-control d-block"
                         type="text"
@@ -590,7 +594,7 @@ const getAllClient = async()=>{
                     </div>
 
                     <div className="form-group col-md-6">
-                      <label >Contact Person</label>
+                      <label>Contact Person <span className="nc-req">*</span></label>
                       <input
                       className="form-control d-block"
                         type="text"
@@ -603,7 +607,7 @@ const getAllClient = async()=>{
                     </div>
 
                     <div className="form-group col-md-6">
-                      <label>Contact Number</label>
+                      <label>Contact Number <span className="nc-req">*</span></label>
                       <input
                         className="form-control d-block"
                         type="text"

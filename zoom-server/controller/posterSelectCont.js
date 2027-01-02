@@ -2,39 +2,68 @@ const sql = require('mssql');
 const logger = require("../utils/logger");
 const { DateTime } = require('luxon');
 
-exports.getPoster = async (req, res) => {
-    const {clientId,deptId,spkCount} = req.body
+const posterQuery = (whereSql) =>
+    `select poster_id, poster_name from Webcast_poster_mst where status = 'Y' and ${whereSql} order by displayorder, poster_id`;
+
+async function fetchPosters(whereSql, inputs) {
     const request = new sql.Request();
+    Object.entries(inputs).forEach(([key, value]) => {
+        request.input(key, key === 'spkCount' ? sql.Int : sql.BigInt, value);
+    });
+    const result = await request.query(posterQuery(whereSql));
+    return result.recordset;
+}
 
-    request.input("clientId", sql.BigInt, clientId);
-    request.input("deptId", sql.BigInt, deptId);
-    request.input("spkCount", sql.Int , spkCount);
+exports.getPoster = async (req, res) => {
+    const { clientId, deptId, spkCount } = req.body;
 
-
-   const query = 'select poster_id, poster_name from Webcast_poster_mst where client_id = @clientId and dept_id = @deptId and Spk_Count = @spkCount'
+    if (clientId == null || deptId == null || spkCount == null || spkCount === '') {
+        return res.status(400).json({
+            errorCode: "0",
+            errorDetail: "Client, department and speaker count are required",
+            responseData: {},
+            status: "ERROR",
+            details: "Missing poster lookup values",
+            getMessageInfo: "Client, department and speaker count are required"
+        });
+    }
 
     try {
-        request.query(query, (err, result) => {
-            if (err) {
-                logger.error(`Error in /controller/posterSelectCont/getPoster: ${err.message}. SQL query: ${query}`);
-                return res.status(500).json({
-                    errorCode: "",
-                    errorDetail: err,
-                    responseData: {},
-                    status: "ERROR",
-                    details: "An internal server error occurred",
-                    getMessageInfo: "An internal server error occurred"
-                });
-            } else {
-               
-                logger.info('get poster successfully');
-                res.status(200).json({ message: 'Fetch poster successfully', errorCode:"1", data: result.recordset });
-            }
-        });
+        let rows = await fetchPosters(
+            'client_id = @clientId and dept_id = @deptId and Spk_Count = @spkCount',
+            { clientId, deptId, spkCount }
+        );
+
+        if (!rows.length) {
+            rows = await fetchPosters(
+                'client_id = @clientId and Spk_Count = @spkCount',
+                { clientId, spkCount }
+            );
+        }
+
+        if (!rows.length) {
+            const shared = await fetchPosters('Spk_Count = @spkCount', { spkCount });
+            const seen = new Set();
+            rows = shared.filter((row) => {
+                if (seen.has(row.poster_name)) return false;
+                seen.add(row.poster_name);
+                return true;
+            });
+        }
+
+        logger.info('get poster successfully');
+        res.status(200).json({ message: 'Fetch poster successfully', errorCode: "1", data: rows });
     } catch (error) {
         console.log(error);
         logger.error(`Error in /controller/posterSelectCont/getPoster: ${error.message}`);
-        res.status(500).json(error);
+        res.status(500).json({
+            errorCode: "",
+            errorDetail: error.message,
+            responseData: {},
+            status: "ERROR",
+            details: "An internal server error occurred",
+            getMessageInfo: "An internal server error occurred"
+        });
     }
 };
 

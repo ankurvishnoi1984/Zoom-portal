@@ -1,6 +1,7 @@
 import axios from 'axios';
 import React, { useContext, useEffect, useState } from 'react'
 import { API_URL } from '../../utils/constant';
+import { endAfterStart, filled, mobileOk } from '../../utils/formRules';
 
 import './PhysicalMeeting.css'
 import MeetingSteps from '../addMeeting/MeetingSteps'
@@ -9,10 +10,10 @@ import { toast } from 'react-toastify';
 import Loader from '../../utils/Loader';
 import ConfirmationPopup from '../popup/Popup';
 import { LoginContext } from '../../context/LoginContext';
-  const ModernInput = ({ label, ...props }) => (
+  const ModernInput = ({ label, required, ...props }) => (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">
-        {label}
+        {label}{required ? <span className="nc-req">*</span> : null}
       </label>
       <input
         {...props}
@@ -87,15 +88,21 @@ const EditPhysicalMeeting = () => {
 
 
   async function getPoster() {
+    if (!clientId || !deptId) {
+      setPosterList([]);
+      return;
+    }
     const spkCount = allSpeaker.length;
     try {
       const res = await axios.post(`${API_URL}/poster/getPoster`, { deptId, clientId, spkCount });
       if (res.data.errorCode === "1") {
-
-        setPosterList(res.data.data)
+        setPosterList(res.data.data || [])
+      } else {
+        setPosterList([])
       }
     } catch (error) {
       console.log(error)
+      setPosterList([])
     }
   }
 
@@ -123,7 +130,11 @@ const EditPhysicalMeeting = () => {
 
   useEffect(() => {
     getPoster();
-  }, [allSpeaker, clientId])
+  }, [allSpeaker, clientId, deptId])
+
+  useEffect(() => {
+    if (currentIndex == 3) getPoster();
+  }, [currentIndex])
 
 
   const handelSubmit = async () => {
@@ -146,8 +157,8 @@ const EditPhysicalMeeting = () => {
 
   const handelAddSpeaker = async () => {
 
-    if (!image || !name || !qualification) {
-      toast.error('Missing required field');
+    if (!image || !filled(name) || !filled(qualification)) {
+      toast.error('Speaker photo, name and qualification are required');
       return;
     }
     setLoader(true)
@@ -220,6 +231,10 @@ const EditPhysicalMeeting = () => {
 
   console.log("image name", imageName)
   const handelSpeakerUpdate = async (id) => {
+    if (!filled(name1) || !filled(qualification1)) {
+      toast.error('Speaker name and qualification are required');
+      return;
+    }
 
     setLoader(true)
     const formData = new FormData();
@@ -342,6 +357,18 @@ const EditPhysicalMeeting = () => {
 
 
   const handelPhysicalMeetUpdate = async () => {
+    if (!filled(title) || !filled(sdate) || !filled(edate) || !filled(cname) || !filled(cmobile) || !filled(venue)) {
+      toast.error('Please fill all required fields');
+      return false;
+    }
+    if (!endAfterStart(sdate, edate)) {
+      toast.error('End date must be after the start date');
+      return false;
+    }
+    if (!mobileOk(cmobile)) {
+      toast.error('Enter a 10 digit coordinator mobile number');
+      return false;
+    }
 
     try {
       setLoader(true);
@@ -349,10 +376,14 @@ const EditPhysicalMeeting = () => {
       if (res.data.errorCode == "1") {
         setLoader(false)
         toast.success("Updated Physical Meeting")
+        return true;
       }
+      setLoader(false)
+      return false;
     } catch (error) {
       setLoader(false)
       console.log(error)
+      return false;
     }
   }
 
@@ -430,7 +461,7 @@ const EditPhysicalMeeting = () => {
                                 {/* Meeting Title */}
                                 <div className="md:col-span-2">
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Meeting Title
+                                    Meeting Title <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="text"
@@ -445,7 +476,7 @@ const EditPhysicalMeeting = () => {
                                 {/* Start Date */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Meeting Start Date
+                                    Meeting Start Date <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="datetime-local"
@@ -459,7 +490,7 @@ const EditPhysicalMeeting = () => {
                                 {/* End Date */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Meeting End Date
+                                    Meeting End Date <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="datetime-local"
@@ -473,7 +504,7 @@ const EditPhysicalMeeting = () => {
                                 {/* Venue */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Venue
+                                    Venue <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="text"
@@ -487,7 +518,7 @@ const EditPhysicalMeeting = () => {
                                 {/* Coordinator Name */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Coordinator Name
+                                    Coordinator Name <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="text"
@@ -501,7 +532,7 @@ const EditPhysicalMeeting = () => {
                                 {/* Coordinator Mobile */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Coordinator Mobile
+                                    Coordinator Mobile <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="number"
@@ -516,9 +547,9 @@ const EditPhysicalMeeting = () => {
 
                               <div className="flex justify-end mt-8">
                                 <button
-                                  onClick={() => {
-                                    handelPhysicalMeetUpdate();
-                                    handelIndexChange(2);
+                                  onClick={async () => {
+                                    const updated = await handelPhysicalMeetUpdate();
+                                    if (updated !== false) handelIndexChange(2);
                                   }}
                                   className="px-6 h-11 rounded-lg bg-blue-600 text-white font-semibold
                shadow-sm hover:bg-blue-700 transition active:scale-[0.98]"
@@ -636,7 +667,7 @@ const EditPhysicalMeeting = () => {
                               <form action="" id="Test &amp; Survey" method="post"
                                 className="card tabcontent" style={{ display: 'block' }}>
                                 <div className="row row-cards row-deck">
-                                  {posteList && posteList.length > 0 && posteList.map((e) => (
+                                  {posteList && posteList.length > 0 ? posteList.map((e) => (
 
                                     <div key={e.poster_id} className="col-sm-6 col-xl-4">
                                       <div className={posterid === e.poster_id ? "card is-selected" : "card"}>
@@ -668,7 +699,9 @@ const EditPhysicalMeeting = () => {
                                           className="btn btn-primary mx-auto mt-3 mb-3">{posterid === e.poster_id ? "Selected" : "Select"}</button>
                                       </div>
                                     </div>
-                                  ))}
+                                  )) : (
+                                    <p className="nc-template-empty">No templates are available for this speaker count.</p>
+                                  )}
 
 
                                 </div>
@@ -777,19 +810,21 @@ const EditPhysicalMeeting = () => {
                 onChange={(e) => setImage(e.target.files[0])}
               />
 
-              <p className="text-sm text-gray-500 mt-2">Speaker Photo</p>
+              <p className="text-sm text-gray-500 mt-2">Speaker Photo <span className="nc-req">*</span></p>
             </div>
 
             {/* Form */}
             <div className="space-y-4">
               <ModernInput
                 label="Speaker Name"
+                required
                 placeholder="Enter speaker name"
                 onChange={(e) => setName(e.target.value)}
               />
 
               <ModernInput
                 label="Speaker Qualification"
+                required
                 placeholder="Enter qualification"
                 onChange={(e) => setQualification(e.target.value)}
               />
@@ -899,12 +934,14 @@ const EditPhysicalMeeting = () => {
                   value: name1,
                   setter: setName1,
                   placeholder: "Enter speaker name",
+                  required: true,
                 },
                 {
                   label: "Speaker Qualification",
                   value: qualification1,
                   setter: setQualification1,
                   placeholder: "Enter qualification",
+                  required: true,
                 },
                 {
                   label: "Speaker Bios Line 1",
@@ -927,7 +964,7 @@ const EditPhysicalMeeting = () => {
               ].map((field, idx) => (
                 <div key={idx}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {field.label}
+                    {field.label}{field.required ? <span className="nc-req">*</span> : null}
                   </label>
 
                   <input

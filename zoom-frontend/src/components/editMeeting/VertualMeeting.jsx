@@ -5,6 +5,7 @@ import './PhysicalMeeting.css'
 import MeetingSteps from '../addMeeting/MeetingSteps'
 import { useNavigate, useParams } from 'react-router-dom'
 import { API_URL } from '../../utils/constant'
+import { durationOk, filled, mobileOk } from '../../utils/formRules'
 import { toast } from 'react-toastify'
 import Loader from '../../utils/Loader'
 import ConfirmationPopup from '../popup/Popup'
@@ -177,6 +178,11 @@ const EditVirtualMeeting = () => {
 
     // }
     setLoader(true)
+    if (!filled(hostUserName) || !filled(hostPassword)) {
+      setLoader(false)
+      toast.error("Host username and host password are required");
+      return;
+    }
     if (mandatoryField && mandatoryField.fcode !== 0 && selectedCheckboxes.length > 0 && selectedCheckboxes[0] !== null) {
       console.log("here write logic for add form field")
       const newArray = [...selectedCheckboxes, mandatoryField];
@@ -203,15 +209,21 @@ const EditVirtualMeeting = () => {
   const [posterid, setPosterId] = useState(0);
 
   async function getPoster() {
+    if (!clientId || !deptId) {
+      setPosterList([]);
+      return;
+    }
     const spkCount = allSpeaker.length;
     try {
       const res = await axios.post(`${API_URL}/poster/getPoster`, { deptId, clientId, spkCount });
       if (res.data.errorCode === "1") {
-
-        setPosterList(res.data.data)
+        setPosterList(res.data.data || [])
+      } else {
+        setPosterList([])
       }
     } catch (error) {
       console.log(error)
+      setPosterList([])
     }
   }
 
@@ -239,7 +251,11 @@ const EditVirtualMeeting = () => {
 
   useEffect(() => {
     getPoster();
-  }, [allSpeaker, clientId])
+  }, [allSpeaker, clientId, deptId])
+
+  useEffect(() => {
+    if (currentIndex === 4) getPoster();
+  }, [currentIndex])
 
 
   const handelSubmit = async () => {
@@ -265,8 +281,8 @@ const EditVirtualMeeting = () => {
 
   const handelAddSpeaker = async () => {
 
-    if (!image || !name || !qualification) {
-      toast.error('Missing required field');
+    if (!image || !filled(name) || !filled(qualification)) {
+      toast.error('Speaker photo, name and qualification are required');
       return;
     }
     setLoader(true)
@@ -338,6 +354,10 @@ const EditVirtualMeeting = () => {
 
 
   const handelSpeakerUpdate = async (id) => {
+    if (!filled(name1) || !filled(qualification1)) {
+      toast.error('Speaker name and qualification are required');
+      return;
+    }
 
     setLoader(true)
     const formData = new FormData();
@@ -462,17 +482,20 @@ const EditVirtualMeeting = () => {
   }
 
   const handelDataSubmit = async () => {
-    console.log("inside handelData submit", hostId)
-
-    if (duration > 45) {
-
-      toast.warn("Enter duration less than 45 Min");
+    if (!filled(title) || !filled(sdate) || !filled(duration) || !filled(cname) || !filled(cmobile)) {
+      toast.error("Please fill all required fields");
       return;
-
+    }
+    if (!durationOk(duration)) {
+      toast.warn("Enter duration between 1 and 45 minutes");
+      return;
+    }
+    if (!mobileOk(cmobile)) {
+      toast.error("Enter a 10 digit coordinator mobile number");
+      return;
     }
 
     await updateMeeting()
-
   }
 
 
@@ -688,7 +711,7 @@ const EditVirtualMeeting = () => {
                                 {/* Title */}
                                 <div className="md:col-span-2">
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Meeting Title
+                                    Meeting Title <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="text"
@@ -703,7 +726,7 @@ const EditVirtualMeeting = () => {
                                 {/* Date */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Meeting Date
+                                    Meeting Date <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="datetime-local"
@@ -717,7 +740,7 @@ const EditVirtualMeeting = () => {
                                 {/* Duration */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Duration (minutes)
+                                    Duration (minutes) <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="number"
@@ -731,7 +754,7 @@ const EditVirtualMeeting = () => {
                                 {/* Coordinator */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Coordinator Name
+                                    Coordinator Name <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="text"
@@ -745,7 +768,7 @@ const EditVirtualMeeting = () => {
                                 {/* Mobile */}
                                 <div>
                                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Coordinator Mobile
+                                    Coordinator Mobile <span className="nc-req">*</span>
                                   </label>
                                   <input
                                     type="number"
@@ -877,7 +900,7 @@ const EditVirtualMeeting = () => {
                                   {/* Host Username */}
                                   <div className="grid md:grid-cols-3 gap-4 items-start">
                                     <label className="text-sm font-semibold text-gray-700 md:pt-3">
-                                      Host Username
+                                      Host Username <span className="nc-req">*</span>
                                     </label>
 
                                     <div className="md:col-span-2">
@@ -895,7 +918,7 @@ const EditVirtualMeeting = () => {
                                   {/* Host Password */}
                                   <div className="grid md:grid-cols-3 gap-4 items-start">
                                     <label className="text-sm font-semibold text-gray-700 md:pt-3">
-                                      Host Password
+                                      Host Password <span className="nc-req">*</span>
                                     </label>
 
                                     <div className="md:col-span-2">
@@ -1035,7 +1058,7 @@ const EditVirtualMeeting = () => {
                                   <form action="" id="Test &amp; Survey" method="post"
                                     className="card tabcontent" style={{ display: 'block' }}>
                                     <div className="row row-cards row-deck">
-                                      {posteList && posteList.length > 0 && posteList.map((e) => (
+                                      {posteList && posteList.length > 0 ? posteList.map((e) => (
 
                                         <div key={e.poster_id} className="col-sm-6 col-xl-4">
                                           <div className={posterid === e.poster_id ? "card is-selected" : "card"}>
@@ -1067,7 +1090,9 @@ const EditVirtualMeeting = () => {
                                               className="btn btn-primary mx-auto mt-3 mb-3">{posterid === e.poster_id ? "Selected" : "Select"}</button>
                                           </div>
                                         </div>
-                                      ))}
+                                      )) : (
+                                        <p className="nc-template-empty">No templates are available for this speaker count.</p>
+                                      )}
 
 
                                     </div>
@@ -1179,7 +1204,7 @@ const EditVirtualMeeting = () => {
                 onChange={(e) => setImage(e.target.files[0])}
               />
 
-              <p className="text-sm text-gray-500 mt-2">Speaker Photo</p>
+              <p className="text-sm text-gray-500 mt-2">Speaker Photo <span className="nc-req">*</span></p>
             </div>
 
             {/* Form */}
@@ -1187,7 +1212,7 @@ const EditVirtualMeeting = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Speaker Name
+                  Speaker Name <span className="nc-req">*</span>
                 </label>
                 <input
                   type="text"
@@ -1206,7 +1231,7 @@ const EditVirtualMeeting = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Speaker Qualification
+                  Speaker Qualification <span className="nc-req">*</span>
                 </label>
                 <input
                   type="text"
@@ -1350,12 +1375,14 @@ const EditVirtualMeeting = () => {
               {[
                 {
                   label: "Speaker Name",
+                  required: true,
                   value: name1,
                   setter: setName1,
                   placeholder: "Enter speaker name",
                 },
                 {
                   label: "Speaker Qualification",
+                  required: true,
                   value: qualification1,
                   setter: setQualification1,
                   placeholder: "Enter qualification",
@@ -1381,7 +1408,7 @@ const EditVirtualMeeting = () => {
               ].map((field, idx) => (
                 <div key={idx}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {field.label}
+                    {field.label}{field.required ? <span className="nc-req">*</span> : null}
                   </label>
 
                   <input

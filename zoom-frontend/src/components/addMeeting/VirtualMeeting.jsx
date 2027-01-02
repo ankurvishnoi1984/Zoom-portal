@@ -4,16 +4,17 @@ import axios from 'axios'
 import './PhysicalMeeting.css'
 import MeetingSteps from './MeetingSteps'
 import { API_URL } from '../../utils/constant'
+import { durationOk, filled, mobileOk } from '../../utils/formRules'
 import { toast } from 'react-toastify'
 import { useNavigate } from 'react-router-dom'
 import Loader from '../../utils/Loader'
 import ConfirmationPopup from '../popup/Popup'
 import { LoginContext } from '../../context/LoginContext'
 
-const ModernInput = ({ label, ...props }) => (
+const ModernInput = ({ label, required, ...props }) => (
   <div>
     <label className="block text-sm font-medium text-gray-700 mb-1">
-      {label}
+      {label}{required ? <span className="nc-req">*</span> : null}
     </label>
     <input
       {...props}
@@ -123,17 +124,21 @@ const VirtualMeeting = () => {
       };
  
     async function getPoster(){
-        if (!clientId || !deptId) return;
+        if (!clientId || !deptId) {
+            setPosterList([]);
+            return;
+        }
         const spkCount = allSpeaker.length;
          try {
              const res = await axios.post(`${API_URL}/poster/getPoster`,{deptId,clientId,spkCount});
              if(res.data.errorCode==="1"){
-                 
-               // console.log("inside getposter",res)
-                 setPosterList(res.data.data)
+                 setPosterList(res.data.data || [])
+             } else {
+                 setPosterList([])
              }
          } catch (error) {
-            console.log(error) 
+            console.log(error)
+            setPosterList([])
          }
      }
  
@@ -160,6 +165,10 @@ const VirtualMeeting = () => {
      useEffect(()=>{
          getPoster();
      },[allSpeaker, clientId, deptId])
+
+     useEffect(()=>{
+         if (currentIndex === 4) getPoster();
+     },[currentIndex])
 
      useEffect(() => {
        const loadClients = async () => {
@@ -263,8 +272,8 @@ const VirtualMeeting = () => {
  
      const handelAddSpeaker = async()=>{
 
-        if(!image || !name || ! qualification){
-            toast.error('Missing required field');
+        if(!image || !filled(name) || !filled(qualification)){
+            toast.error('Speaker photo, name and qualification are required');
             return;
         }
          setLoader(true)
@@ -322,6 +331,10 @@ const VirtualMeeting = () => {
 
 
     const handelSpeakerUpdate = async(id)=>{
+       if(!filled(name1) || !filled(qualification1)){
+            toast.error('Speaker name and qualification are required');
+            return;
+       }
 
        setLoader(true)
         const formData = new FormData();
@@ -482,16 +495,18 @@ const VirtualMeeting = () => {
             toast.error("Please select Client and Department");
             return;
         }
-        if(!title || !sdate || !duration || !cname || !cmobile){
-            toast.error("Missing Required Field");
+        if(!filled(title) || !filled(sdate) || !filled(duration) || !filled(cname) || !filled(cmobile)){
+            toast.error("Please fill all required fields");
             return;
-   }
-   if(duration>45){
-    
-    toast.warn("Enter duration less than 45 Min");
-    return;
-   
-   }
+        }
+        if(!durationOk(duration)){
+            toast.warn("Enter duration between 1 and 45 minutes");
+            return;
+        }
+        if(!mobileOk(cmobile)){
+            toast.error("Enter a 10 digit coordinator mobile number");
+            return;
+        }
          createMeeting();
     }
 
@@ -583,8 +598,8 @@ const VirtualMeeting = () => {
         alert("require fk mid")
         return;
     }
-    if(!hostUserName || ! hostPassword || ! mandatoryField || !selectedCheckboxes || !mandatoryField.fcode){
-        toast.error("Missing Required Field")
+    if(!filled(hostUserName) || !filled(hostPassword) || !mandatoryField || !mandatoryField.fcode){
+        toast.error("Mandatory field, host username and host password are required")
         return;
     }
     try {
@@ -673,7 +688,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {roleId === "101" && (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">
-        Client
+        Client <span className="nc-req">*</span>
       </label>
       <select
         value={clientId || ""}
@@ -696,7 +711,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
 
   <div className={roleId === "101" ? "" : "md:col-span-2"}>
     <label className="block text-sm font-medium text-gray-700 mb-1">
-      Department
+      Department <span className="nc-req">*</span>
     </label>
     <select
       value={deptId || ""}
@@ -716,7 +731,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {/* Title */}
   <div className="md:col-span-2">
     <label className="block text-sm font-medium text-gray-700 mb-1">
-      Meeting Title
+      Meeting Title <span className="nc-req">*</span>
     </label>
     <input
       type="text"
@@ -730,7 +745,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {/* Date */}
   <div>
     <label className="block text-sm font-medium text-gray-700 mb-1">
-      Meeting Date
+      Meeting Date <span className="nc-req">*</span>
     </label>
     <input
       type="datetime-local"
@@ -743,7 +758,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {/* Duration */}
   <div>
     <label className="block text-sm font-medium text-gray-700 mb-1">
-      Duration (minutes)
+      Duration (minutes) <span className="nc-req">*</span>
     </label>
     <input
       type="number"
@@ -757,7 +772,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {/* Coordinator */}
   <div>
     <label className="block text-sm font-medium text-gray-700 mb-1">
-      Coordinator Name
+      Coordinator Name <span className="nc-req">*</span>
     </label>
     <input
       type="text"
@@ -770,7 +785,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {/* Mobile */}
   <div>
     <label className="block text-sm font-medium text-gray-700 mb-1">
-      Coordinator Mobile
+      Coordinator Mobile <span className="nc-req">*</span>
     </label>
     <input
       type="number"
@@ -824,7 +839,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {/* Mandatory Field */}
   <div className="grid md:grid-cols-3 gap-4 items-start">
     <label className="text-sm font-semibold text-gray-700 md:pt-3">
-      Mandatory Field
+      Mandatory Field <span className="nc-req">*</span>
     </label>
 
     <div className="md:col-span-2">
@@ -924,7 +939,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {/* Host Username */}
   <div className="grid md:grid-cols-3 gap-4 items-start">
     <label className="text-sm font-semibold text-gray-700 md:pt-3">
-      Host Username
+      Host Username <span className="nc-req">*</span>
     </label>
 
     <div className="md:col-span-2">
@@ -942,7 +957,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
   {/* Host Password */}
   <div className="grid md:grid-cols-3 gap-4 items-start">
     <label className="text-sm font-semibold text-gray-700 md:pt-3">
-      Host Password
+      Host Password <span className="nc-req">*</span>
     </label>
 
     <div className="md:col-span-2">
@@ -1086,7 +1101,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
  <form action="" id="Test &amp; Survey" method="post"
                                                                          className="card tabcontent" style={{display:'block'}}>
                                                                          <div className="row row-cards row-deck">
-                                                                         {posteList && posteList.length>0 && posteList.map((e)=>(
+                                                                         {posteList && posteList.length>0 ? posteList.map((e)=>(
  
                                                                                  <div key={e.poster_id} className="col-sm-6 col-xl-4">
                                                                                      <div className={posterid === e.poster_id ? "card is-selected" : "card"}>
@@ -1118,7 +1133,9 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
                                                                                              className="btn btn-primary mx-auto mt-3 mb-3">{posterid === e.poster_id ? "Selected" : "Select"}</button>
                                                                                      </div>
                                                                                  </div>
-                                                                                 ))}
+                                                                                 )) : (
+                                                                          <p className="nc-template-empty">No templates are available for this speaker count.</p>
+                                                                        )}
  
  
                                                                          </div>
@@ -1230,19 +1247,21 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
           onChange={(e) => setImage(e.target.files[0])}
         />
 
-        <p className="text-sm text-gray-500 mt-2">Speaker Photo</p>
+        <p className="text-sm text-gray-500 mt-2">Speaker Photo <span className="nc-req">*</span></p>
       </div>
 
       {/* Form */}
       <div className="space-y-4">
         <ModernInput
           label="Speaker Name"
+          required
           placeholder="Enter speaker name"
           onChange={(e) => setName(e.target.value)}
         />
 
         <ModernInput
           label="Speaker Qualification"
+          required
           placeholder="Enter qualification"
           onChange={(e) => setQualification(e.target.value)}
         />
@@ -1349,12 +1368,14 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
         {[
           {
             label: "Speaker Name",
+            required: true,
             value: name1,
             setter: setName1,
             placeholder: "Enter speaker name",
           },
           {
             label: "Speaker Qualification",
+            required: true,
             value: qualification1,
             setter: setQualification1,
             placeholder: "Enter qualification",
@@ -1380,7 +1401,7 @@ const [isWebcastLive, setIsWebcastLive] = useState(false);
         ].map((field, idx) => (
           <div key={idx}>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              {field.label}
+              {field.label}{field.required ? <span className="nc-req">*</span> : null}
             </label>
 
             <input

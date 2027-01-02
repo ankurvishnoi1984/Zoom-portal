@@ -17,7 +17,7 @@ function EditModel({ setEditUserModel, empData, getfun }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (
-      !name
+      !String(name || "").trim()
     ) {
       toast.error("Please Enter Name");
       return;
@@ -75,7 +75,7 @@ function EditModel({ setEditUserModel, empData, getfun }) {
             <form onSubmit={handleSubmit}>
             <div className="form-row">
                     <div className="form-group col-md-12">
-                      <label htmlFor="inputName4">Department Name</label>
+                      <label htmlFor="inputName4">Department Name <span className="nc-req">*</span></label>
                       <input
                         type="text"
                         onChange={(e) => {
